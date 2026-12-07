@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <radialGradient id="wGlow" cx="50%" cy="22%" r="60%">
+      <stop offset="0%" stop-color="#4263FF" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#7C3AED" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#08090D" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="#08090D" />
+  <rect width="1200" height="750" fill="url(#wGlow)" />
+
+  <!-- Desktop Browser Mockup -->
+  <rect x="130" y="96" width="940" height="558" rx="24" fill="#111318" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5" />
+  <!-- Top Bar -->
+  <line x1="130" y1="154" x2="1070" y2="154" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <circle cx="172" cy="125" r="5" fill="#FFFFFF" fill-opacity="0.22" />
+  <circle cx="192" cy="125" r="5" fill="#FFFFFF" fill-opacity="0.22" />
+  <circle cx="212" cy="125" r="5" fill="#4263FF" />
+  <rect x="470" y="114" width="260" height="22" rx="11" fill="#08090D" stroke="#FFFFFF" stroke-opacity="0.08" />
+
+  <!-- Hero Layout Inside Frame -->
+  <rect x="184" y="206" width="128" height="22" rx="11" fill="#4263FF" fill-opacity="0.2" stroke="#4263FF" stroke-opacity="0.5" />
+  <rect x="184" y="252" width="420" height="32" rx="8" fill="#FFFFFF" fill-opacity="0.9" />
+  <rect x="184" y="298" width="320" height="32" rx="8" fill="#FFFFFF" fill-opacity="0.45" />
+  <rect x="184" y="356" width="380" height="12" rx="6" fill="#A1A1AA" fill-opacity="0.35" />
+  <rect x="184" y="380" width="290" height="12" rx="6" fill="#A1A1AA" fill-opacity="0.25" />
+
+  <!-- CTA Pills -->
+  <rect x="184" y="426" width="144" height="40" rx="20" fill="#4263FF" />
+  <rect x="344" y="426" width="132" height="40" rx="20" fill="#08090D" stroke="#FFFFFF" stroke-opacity="0.18" />
+
+  <!-- Right Feature Panel -->
+  <rect x="668" y="202" width="348" height="264" rx="18" fill="#08090D" stroke="#4263FF" stroke-opacity="0.35" />
+  <circle cx="842" cy="334" r="78" fill="#4263FF" fill-opacity="0.18" />
+  <circle cx="842" cy="334" r="46" stroke="#4263FF" stroke-width="2" />
+
+  <!-- Bottom 3 Cards -->
+  <rect x="184" y="510" width="262" height="106" rx="14" fill="#0B0D13" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <rect x="469" y="510" width="262" height="106" rx="14" fill="#0B0D13" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <rect x="754" y="510" width="262" height="106" rx="14" fill="#0B0D13" stroke="#FFFFFF" stroke-opacity="0.08" />
+</svg>

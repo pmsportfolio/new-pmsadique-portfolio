@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <radialGradient id="gGlow" cx="35%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#4263FF" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#08090D" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="#08090D" />
+  <rect width="1200" height="750" fill="url(#gGlow)" />
+
+  <!-- Left Poster Frame -->
+  <rect x="132" y="110" width="290" height="530" rx="12" fill="#111318" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" />
+  <circle cx="277" cy="295" r="94" fill="#4263FF" />
+  <path d="M 183 435 L 371 435 L 371 575 L 183 575 Z" fill="#FFFFFF" fill-opacity="0.92" />
+  <circle cx="277" cy="505" r="34" fill="#08090D" />
+
+  <!-- Center Poster Frame -->
+  <rect x="455" y="84" width="290" height="582" rx="12" fill="#151822" stroke="#4263FF" stroke-opacity="0.55" stroke-width="2" />
+  <rect x="495" y="130" width="210" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.88" />
+  <rect x="495" y="158" width="136" height="10" rx="5" fill="#A1A1AA" fill-opacity="0.5" />
+  <path d="M 495 230 L 705 230 L 600 440 Z" fill="#4263FF" fill-opacity="0.88" />
+  <circle cx="600" cy="508" r="76" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2" />
+
+  <!-- Right Poster Frame -->
+  <rect x="778" y="110" width="290" height="530" rx="12" fill="#111318" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" />
+  <rect x="818" y="160" width="210" height="210" rx="105" stroke="#7C3AED" stroke-opacity="0.65" stroke-width="24" />
+  <rect x="818" y="424" width="210" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.85" />
+  <rect x="818" y="460" width="160" height="12" rx="6" fill="#A1A1AA" fill-opacity="0.4" />
+  <rect x="818" y="544" width="84" height="36" rx="18" fill="#4263FF" />
+</svg>

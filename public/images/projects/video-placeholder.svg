@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <defs>
+    <radialGradient id="vGlow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#4263FF" stop-opacity="0.36" />
+      <stop offset="55%" stop-color="#7C3AED" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#08090D" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="#08090D" />
+  <rect width="1200" height="750" fill="url(#vGlow)" />
+
+  <!-- Cinema Monitor Frame -->
+  <rect x="130" y="96" width="940" height="410" rx="20" fill="#111318" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" />
+  <!-- Letterbox Cinema Viewport -->
+  <rect x="160" y="136" width="880" height="330" rx="12" fill="#06070B" stroke="#FFFFFF" stroke-opacity="0.06" />
+  <!-- Anamorphic Lens Flare -->
+  <ellipse cx="600" cy="300" rx="340" ry="6" fill="#4263FF" fill-opacity="0.48" />
+  <circle cx="600" cy="300" r="68" fill="#4263FF" fill-opacity="0.16" stroke="#4263FF" stroke-opacity="0.6" stroke-width="1.5" />
+  <!-- Play Icon -->
+  <path d="M 588 278 L 624 300 L 588 322 Z" fill="#FFFFFF" />
+
+  <!-- NLE Timeline Panel -->
+  <rect x="130" y="528" width="940" height="132" rx="16" fill="#111318" stroke="#FFFFFF" stroke-opacity="0.1" />
+  <!-- Playhead -->
+  <line x1="540" y1="528" x2="540" y2="660" stroke="#4263FF" stroke-width="2" />
+  <polygon points="532,528 548,528 540,540" fill="#4263FF" />
+
+  <!-- Video & Audio Clips -->
+  <rect x="165" y="556" width="210" height="28" rx="6" fill="#4263FF" fill-opacity="0.35" stroke="#4263FF" stroke-opacity="0.6" />
+  <rect x="385" y="556" width="295" height="28" rx="6" fill="#7C3AED" fill-opacity="0.32" stroke="#7C3AED" stroke-opacity="0.55" />
+  <rect x="690" y="556" width="340" height="28" rx="6" fill="#4263FF" fill-opacity="0.28" stroke="#4263FF" stroke-opacity="0.5" />
+
+  <rect x="165" y="600" width="440" height="28" rx="6" fill="#1B2030" stroke="#FFFFFF" stroke-opacity="0.1" />
+  <rect x="615" y="600" width="415" height="28" rx="6" fill="#1B2030" stroke="#FFFFFF" stroke-opacity="0.1" />
+</svg>
