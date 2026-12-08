@@ -2,12 +2,13 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/data/portfolio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: siteConfig.siteUrl,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-  ];
+  const routes = ["", "/portfolio", "/about", "/services", "/contact"];
+  const lastModified = new Date();
+
+  return routes.map((route, index) => ({
+    url: `${siteConfig.siteUrl}${route}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: index === 0 ? 1 : 0.85,
+  }));
 }

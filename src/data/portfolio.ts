@@ -1,10 +1,29 @@
-export type ProjectCategory =
-  | "All"
-  | "Graphic Design"
-  | "Branding"
-  | "Website"
-  | "Social Media"
-  | "Video Editing";
+export type BoardFilter =
+  | "All Works"
+  | "Social Media Creatives"
+  | "Branding & Logos"
+  | "Web Development"
+  | "SEO & Ads";
+
+export interface BoardWorkItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  deliverables: string[];
+  tools: string[];
+  isPlaceholder: boolean;
+}
+
+export interface PortfolioBoard {
+  id: Exclude<BoardFilter, "All Works">;
+  titleWhite: string;
+  titleAccent: string;
+  aspectClass: "aspect-[4/5]" | "aspect-[4/3]";
+  items: BoardWorkItem[];
+}
 
 export interface ServiceItem {
   id: string;
@@ -28,18 +47,11 @@ export interface SkillTool {
   shortCode: string;
 }
 
-export interface ProjectItem {
-  id: string;
-  title: string;
-  category: Exclude<ProjectCategory, "All">;
-  tagline: string;
-  description: string;
-  year: string;
-  image: string;
-  imageAlt: string;
-  deliverables: string[];
-  tools: string[];
-  isPlaceholder: boolean;
+export interface AgencyExperience {
+  name: string;
+  focus: string;
+  summary: string;
+  highlights: string[];
 }
 
 export interface ProcessStep {
@@ -58,24 +70,22 @@ export interface SocialLink {
 /**
  * Editable portfolio configuration.
  * Update personal contact details, WhatsApp number, social URLs,
- * and project placeholders from this single file.
+ * and showcase image paths from this single file.
  */
 export const siteConfig = {
   brandName: "SADiQUE.",
   fullName: "Muhammed Sadique",
-  roleTitle: "Creative Designer | Digital Marketer | Web Developer",
+  roleTitle: "Creative Designer, Web Developer & Digital Marketer",
   tagline: "Creative Digital Professional.",
   domain: "pmsadique.in",
   siteUrl: "https://pmsadique.in",
-  heroIntro: "HELLO, I'M",
+  heroBadgeTop: "WELCOME",
+  heroDisplayTitle: "Portfolio",
+  heroBottomBadge: "MUHAMMED SADIQUE",
   heroDescription:
     "I create meaningful digital experiences through creative design, modern websites and strategic marketing.",
   heroImage: "/images/profile-placeholder.svg",
   heroImageAlt: "Muhammed Sadique — Creative portrait placeholder",
-  /**
-   * Editable Contact Details
-   * Set NEXT_PUBLIC_WHATSAPP_NUMBER or edit the fallback string below (international digits only, e.g. "919876543210").
-   */
   contact: {
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@pmsadique.in",
     whatsappNumber:
@@ -84,8 +94,8 @@ export const siteConfig = {
       process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || "+91 00000 00000 (Editable)",
     whatsappPrefill:
       "Hi Muhammed Sadique, I visited pmsadique.in and would like to discuss a project.",
-    location: "Available Worldwide · Remote & On-Site (Editable Location)",
-    availability: "Open for select creative & digital collaborations",
+    location: "Manjeri, Malappuram, Kerala · Available Worldwide",
+    availability: "Open for freelance & agency collaborations",
     responseTime: "Typically replies within 24 hours",
   },
   socialLinks: [
@@ -113,19 +123,214 @@ export const siteConfig = {
 };
 
 export const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Portfolio", href: "#portfolio" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Contact", href: "/contact" },
+];
+
+export const boardFilters: BoardFilter[] = [
+  "All Works",
+  "Social Media Creatives",
+  "Branding & Logos",
+  "Web Development",
+  "SEO & Ads",
+];
+
+/**
+ * Framed Behance-style portfolio boards.
+ * Replace images in /public/images/boards/ with your poster, branding, web, or campaign artwork.
+ */
+export const portfolioBoards: PortfolioBoard[] = [
+  {
+    id: "Social Media Creatives",
+    titleWhite: "SOCIAL MEDIA",
+    titleAccent: "CREATIVES",
+    aspectClass: "aspect-[4/5]",
+    items: [
+      {
+        id: "social-poster-01",
+        title: "Campaign Key Visual 01",
+        subtitle: "Editorial Poster Frame",
+        description:
+          "Replaceable 4:5 social media creative frame built for high-contrast feed stopping power and brand recall.",
+        image: "/images/boards/social-01.svg",
+        imageAlt: "Social media creative poster placeholder 01",
+        deliverables: ["Key Visual", "Feed Post (4:5)", "Ad Variant"],
+        tools: ["Adobe Photoshop", "Illustrator"],
+        isPlaceholder: true,
+      },
+      {
+        id: "social-poster-02",
+        title: "Modular Carousel System",
+        subtitle: "Swiss Grid Campaign",
+        description:
+          "Replaceable multi-slide storytelling layout structured for product launches, announcements, and educational carousels.",
+        image: "/images/boards/social-02.svg",
+        imageAlt: "Social media carousel creative placeholder 02",
+        deliverables: ["Carousel System", "Visual Grid", "Typography Rules"],
+        tools: ["Adobe Photoshop", "Canva"],
+        isPlaceholder: true,
+      },
+      {
+        id: "social-poster-03",
+        title: "Performance Ad Creative",
+        subtitle: "Meta Ads Visual",
+        description:
+          "Replaceable conversion-focused Meta Ads poster layout pairing bold product framing with crisp callout hierarchy.",
+        image: "/images/boards/social-03.svg",
+        imageAlt: "Social media performance ad placeholder 03",
+        deliverables: ["Meta Ad Creative", "Hook Framing", "Story Adaptations"],
+        tools: ["Adobe Photoshop", "Meta Ads"],
+        isPlaceholder: true,
+      },
+    ],
+  },
+  {
+    id: "Branding & Logos",
+    titleWhite: "BRANDING &",
+    titleAccent: "LOGO DESIGN",
+    aspectClass: "aspect-[4/3]",
+    items: [
+      {
+        id: "brand-identity-01",
+        title: "Geometric Monogram Grid",
+        subtitle: "Mark Construction",
+        description:
+          "Replaceable logo geometry showcase illustrating balanced proportion, grid construction, and scalable icon marks.",
+        image: "/images/boards/branding-01.svg",
+        imageAlt: "Geometric logo construction grid placeholder 01",
+        deliverables: ["Primary Mark", "Grid Specs", "Vector Package"],
+        tools: ["Illustrator"],
+        isPlaceholder: true,
+      },
+      {
+        id: "brand-identity-02",
+        title: "Stationery & Print Suite",
+        subtitle: "Brand Collateral",
+        description:
+          "Replaceable tactile brand collateral showcase covering business cards, packaging sleeves, and dark-mode finishes.",
+        image: "/images/boards/branding-02.svg",
+        imageAlt: "Dark luxury brand stationery mockup placeholder 02",
+        deliverables: ["Stationery Suite", "Packaging Print", "Foil Spec"],
+        tools: ["Illustrator", "Adobe Photoshop"],
+        isPlaceholder: true,
+      },
+      {
+        id: "brand-identity-03",
+        title: "Visual Identity Guidelines",
+        subtitle: "Typography & Color",
+        description:
+          "Replaceable brand book spread defining color palettes, typographic hierarchy, and digital usage rules.",
+        image: "/images/boards/branding-03.svg",
+        imageAlt: "Brand identity guidelines spread placeholder 03",
+        deliverables: ["Brand Book", "Color Tokens", "Type System"],
+        tools: ["Illustrator", "Canva"],
+        isPlaceholder: true,
+      },
+    ],
+  },
+  {
+    id: "Web Development",
+    titleWhite: "WEB DEVELOPMENT",
+    titleAccent: "& UI/UX",
+    aspectClass: "aspect-[4/3]",
+    items: [
+      {
+        id: "web-showcase-01",
+        title: "Editorial Landing Architecture",
+        subtitle: "Next.js Frontend",
+        description:
+          "Replaceable dark-mode landing page concept engineered for clarity, rapid load times, and high-conversion user flows.",
+        image: "/images/boards/web-01.svg",
+        imageAlt: "Modern dark web landing UI placeholder 01",
+        deliverables: ["UI Architecture", "Next.js App", "Motion Transitions"],
+        tools: ["Next.js", "SEO"],
+        isPlaceholder: true,
+      },
+      {
+        id: "web-showcase-02",
+        title: "Multi-Device Experience",
+        subtitle: "Responsive Web UI",
+        description:
+          "Replaceable desktop and mobile interface showcase demonstrating cohesive responsive layouts across viewports.",
+        image: "/images/boards/web-02.svg",
+        imageAlt: "Responsive desktop and mobile UI placeholder 02",
+        deliverables: ["Responsive UI", "Mobile-First Flow", "Interactive Cards"],
+        tools: ["Next.js", "WordPress"],
+        isPlaceholder: true,
+      },
+      {
+        id: "web-showcase-03",
+        title: "Analytics & Dashboard UI",
+        subtitle: "Product Interface",
+        description:
+          "Replaceable clean dark interface component library designed for readability, sharp hierarchy, and structured data views.",
+        image: "/images/boards/web-03.svg",
+        imageAlt: "Dark mode dashboard interface placeholder 03",
+        deliverables: ["Design System", "Component Library", "Frontend Build"],
+        tools: ["Next.js"],
+        isPlaceholder: true,
+      },
+    ],
+  },
+  {
+    id: "SEO & Ads",
+    titleWhite: "SEO &",
+    titleAccent: "PERFORMANCE MARKETING",
+    aspectClass: "aspect-[4/3]",
+    items: [
+      {
+        id: "seo-growth-01",
+        title: "Technical & Local SEO",
+        subtitle: "Search Architecture",
+        description:
+          "Replaceable organic search strategy board covering semantic heading structure, schema markup, and regional keyword visibility.",
+        image: "/images/boards/seo-01.svg",
+        imageAlt: "Technical and local SEO architecture placeholder 01",
+        deliverables: ["Technical Audit", "On-Page SEO", "Local Search"],
+        tools: ["SEO", "Next.js", "WordPress"],
+        isPlaceholder: true,
+      },
+      {
+        id: "seo-growth-02",
+        title: "Meta Ads Creative Testing",
+        subtitle: "Paid Social Matrix",
+        description:
+          "Replaceable A/B creative testing showcase pairing strong visual hooks with structured audience segmentation.",
+        image: "/images/boards/seo-02.svg",
+        imageAlt: "Meta Ads creative split test placeholder 02",
+        deliverables: ["Ad Variations", "Audience Setup", "Creative Iteration"],
+        tools: ["Meta Ads", "Adobe Photoshop"],
+        isPlaceholder: true,
+      },
+      {
+        id: "seo-growth-03",
+        title: "Full-Funnel Growth System",
+        subtitle: "Conversion Strategy",
+        description:
+          "Replaceable performance marketing architecture connecting search visibility, paid social reach, and landing page conversion.",
+        image: "/images/boards/seo-03.svg",
+        imageAlt: "Full funnel performance marketing placeholder 03",
+        deliverables: ["Funnel Mapping", "Landing Alignment", "Campaign Reporting"],
+        tools: ["SEO", "Meta Ads"],
+        isPlaceholder: true,
+      },
+    ],
+  },
 ];
 
 export const aboutContent = {
   eyebrow: "ABOUT ME",
-  heading: "Where visual craft meets purposeful digital strategy.",
+  shortTitle:
+    "Creative Designer, Web Developer & Digital Marketer in Manjeri, Malappuram.",
+  shortSummary:
+    "Working across brand design, motion, modern Next.js websites, SEO, and performance marketing—including agency experience with gab.ads and RETRO CREATIVE—I craft cohesive digital systems built to stand out and convert.",
+  heading: "Crafting visual systems, modern web & search growth from Manjeri.",
   paragraphs: [
-    "I'm Muhammed Sadique, a multidisciplinary creative digital professional working across visual design, web development, and growth marketing. Every pixel and line of code is guided by clarity, intent, and measurable impact.",
-    "By pairing design thinking with technical execution and audience strategy, I help ideas evolve from initial concept into cohesive brand visuals, high-performing websites, and engaging campaigns.",
+    "I'm Muhammed Sadique, a multidisciplinary creative designer, web developer, and digital marketer based in Manjeri, Malappuram, Kerala. My work sits at the intersection of high-craft visual communication, clean frontend engineering, and measurable search and paid growth.",
+    "Through hands-on agency collaborations with gab.ads and RETRO CREATIVE alongside independent freelance partnerships, I bridge strategy and execution—turning raw brand ideas into cohesive identities, responsive websites, motion assets, and targeted campaigns.",
   ],
   pillars: [
     {
@@ -146,6 +351,59 @@ export const aboutContent = {
   ],
 };
 
+export const agencyExperience: AgencyExperience[] = [
+  {
+    name: "gab.ads",
+    focus: "Performance Marketing, SEO & Campaign Creatives",
+    summary:
+      "Collaborated on growth-focused digital campaigns, combining strategic Meta Ads creative direction, search optimization, and conversion-oriented web experiences.",
+    highlights: [
+      "Performance Ad Creatives",
+      "SEO & Search Visibility",
+      "Campaign Funnel Alignment",
+    ],
+  },
+  {
+    name: "RETRO CREATIVE",
+    focus: "Brand Identity, Graphic Design & Motion Direction",
+    summary:
+      "Contributed across visual storytelling, brand identity systems, social media creative direction, and rhythmic video/motion deliverables.",
+    highlights: [
+      "Branding & Visual Systems",
+      "Social Media Direction",
+      "Graphic & Motion Design",
+    ],
+  },
+];
+
+export const coreExpertise = [
+  {
+    title: "SEO",
+    description:
+      "Technical site health, semantic HTML, schema, and regional/organic search optimization.",
+  },
+  {
+    title: "Performance Marketing",
+    description:
+      "Meta Ads strategy, creative split testing, and audience-focused conversion funnels.",
+  },
+  {
+    title: "Graphic Design",
+    description:
+      "Brand marks, social media creatives, editorial posters, and cohesive visual systems.",
+  },
+  {
+    title: "Motion Graphics",
+    description:
+      "Rhythmic cuts, brand reels, color grading, and dynamic visual storytelling.",
+  },
+  {
+    title: "Web Development",
+    description:
+      "Fast, responsive, accessible websites crafted with Next.js and WordPress.",
+  },
+];
+
 export const servicesList: ServiceItem[] = [
   {
     id: "graphic-design",
@@ -159,10 +417,10 @@ export const servicesList: ServiceItem[] = [
   {
     id: "video-editing",
     index: "02",
-    title: "Video Editing",
+    title: "Video Editing & Motion",
     description:
-      "Rhythmic cuts, crisp motion pacing, color grading, and storytelling tailored for digital platforms and brand narratives.",
-    deliverables: ["Short-Form Reels", "Brand Edits", "Color & Sound"],
+      "Rhythmic cuts, crisp motion graphics pacing, color grading, and storytelling tailored for digital platforms.",
+    deliverables: ["Motion Graphics", "Brand Reels", "Color & Sound"],
     iconName: "Film",
   },
   {
@@ -219,7 +477,7 @@ export const skillsAndTools: SkillTool[] = [
   {
     name: "Premiere Pro",
     category: "Motion",
-    summary: "Editorial timelines, pacing, transitions & color finishing",
+    summary: "Editorial timelines, motion pacing, transitions & color finishing",
     shortCode: "Pr",
   },
   {
@@ -251,106 +509,6 @@ export const skillsAndTools: SkillTool[] = [
     category: "Growth",
     summary: "Targeted creative testing, audience setup & campaign optimization",
     shortCode: "Ma",
-  },
-];
-
-export const projectCategories: ProjectCategory[] = [
-  "All",
-  "Graphic Design",
-  "Branding",
-  "Website",
-  "Social Media",
-  "Video Editing",
-];
-
-/**
- * Replaceable portfolio showcase items.
- * Replace image files in /public/images/projects/ and update titles/descriptions with your live case studies.
- */
-export const projectsList: ProjectItem[] = [
-  {
-    id: "monolith-brand-system",
-    title: "Monolith Identity Concept",
-    category: "Branding",
-    tagline: "Minimalist visual system & dark-mode stationery exploration",
-    description:
-      "Replaceable showcase concept illustrating cohesive brand geometry, monogram construction, packaging finishes, and typographic hierarchy.",
-    year: "Placeholder · 01",
-    image: "/images/projects/branding-placeholder.svg",
-    imageAlt: "Minimalist dark brand identity stationery placeholder",
-    deliverables: ["Logo System", "Brand Guidelines", "Stationery Mockups"],
-    tools: ["Illustrator", "Adobe Photoshop"],
-    isPlaceholder: true,
-  },
-  {
-    id: "obsidian-web-experience",
-    title: "Obsidian Digital Experience",
-    category: "Website",
-    tagline: "Responsive modern web architecture with editorial motion",
-    description:
-      "Replaceable web showcase concept demonstrating clean information hierarchy, high-contrast dark UI, and performance-focused frontend delivery.",
-    year: "Placeholder · 02",
-    image: "/images/projects/website-placeholder.svg",
-    imageAlt: "Modern dark mode website interface showcase placeholder",
-    deliverables: ["UI/UX Architecture", "Next.js Frontend", "Technical SEO"],
-    tools: ["Next.js", "SEO"],
-    isPlaceholder: true,
-  },
-  {
-    id: "kinetic-poster-series",
-    title: "Bauhaus Nocturne Series",
-    category: "Graphic Design",
-    tagline: "High-contrast typographic poster & key visual exploration",
-    description:
-      "Replaceable graphic design concept exploring bold grid tension, swiss-modernist proportions, and electric-blue focal accents.",
-    year: "Placeholder · 03",
-    image: "/images/projects/graphic-placeholder.svg",
-    imageAlt: "Dark gallery graphic design poster series placeholder",
-    deliverables: ["Poster Series", "Grid Composition", "Print Art Direction"],
-    tools: ["Adobe Photoshop", "Illustrator"],
-    isPlaceholder: true,
-  },
-  {
-    id: "pulse-social-campaign",
-    title: "Pulse Social Direction",
-    category: "Social Media",
-    tagline: "Cohesive multi-format social grid & campaign template kit",
-    description:
-      "Replaceable social media showcase concept built around modular carousel layouts, visual consistency, and paid-social creative readiness.",
-    year: "Placeholder · 04",
-    image: "/images/projects/social-placeholder.svg",
-    imageAlt: "Curated dark social media campaign grid placeholder",
-    deliverables: ["Feed Architecture", "Ad Creatives", "Template Kit"],
-    tools: ["Canva", "Meta Ads", "Adobe Photoshop"],
-    isPlaceholder: true,
-  },
-  {
-    id: "nocturne-film-cut",
-    title: "Nocturne Commercial Cut",
-    category: "Video Editing",
-    tagline: "Atmospheric brand reel, pacing study & color grading",
-    description:
-      "Replaceable video editing showcase concept featuring rhythmic scene transitions, anamorphic tone grading, and sound-synced narrative pacing.",
-    year: "Placeholder · 05",
-    image: "/images/projects/video-placeholder.svg",
-    imageAlt: "Cinematic video editing suite and color grade placeholder",
-    deliverables: ["Editorial Cut", "Color Grading", "Social Aspect Ratios"],
-    tools: ["Premiere Pro"],
-    isPlaceholder: true,
-  },
-  {
-    id: "atelier-cms-platform",
-    title: "Atelier Publishing Hub",
-    category: "Website",
-    tagline: "Content-driven digital platform structured for search & speed",
-    description:
-      "Replaceable website concept combining streamlined CMS publishing, clean dark editorial reading modes, and structured metadata.",
-    year: "Placeholder · 06",
-    image: "/images/projects/website-placeholder.svg",
-    imageAlt: "Responsive web platform interface placeholder",
-    deliverables: ["CMS Architecture", "Responsive Layout", "On-Page SEO"],
-    tools: ["WordPress", "SEO"],
-    isPlaceholder: true,
   },
 ];
 

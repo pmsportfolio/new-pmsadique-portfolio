@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Syne, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/data/portfolio";
+import { MotionProvider } from "@/components/ui/MotionPrimitives";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 
 const syne = Syne({
   subsets: ["latin"],
@@ -25,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#08090D",
+  themeColor: "#05070a",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -34,23 +37,22 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: `${siteConfig.fullName} — ${siteConfig.roleTitle}`,
+    default: `${siteConfig.fullName} — Best Freelance Digital Marketer & SEO Expert in Malappuram, Kerala`,
     template: `%s | ${siteConfig.brandName}`,
   },
   description:
-    "Personal portfolio of Muhammed Sadique (pmsadique.in). Creative Designer, Digital Marketer, and Web Developer crafting meaningful digital experiences, modern websites, and strategic marketing.",
+    "Portfolio of Muhammed Sadique (pmsadique.in) — freelance digital marketer, SEO expert in Malappuram, Kerala, creative designer, and web developer crafting innovative strategies and modern digital solutions.",
   keywords: [
     "Muhammed Sadique",
     "SADiQUE",
     "pmsadique.in",
+    "best freelance digital marketer in Malappuram",
+    "SEO expert in Malappuram Kerala",
     "Creative Designer",
-    "Digital Marketer",
     "Web Developer",
     "Graphic Design",
-    "Video Editing",
-    "Website Development",
-    "SEO Optimization",
-    "Social Media Management",
+    "Branding",
+    "Motion Graphics",
     "Next.js Portfolio",
   ],
   authors: [{ name: siteConfig.fullName, url: siteConfig.siteUrl }],
@@ -63,8 +65,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteConfig.siteUrl,
     siteName: siteConfig.brandName,
-    title: `${siteConfig.fullName} | Creative Designer, Digital Marketer & Web Developer`,
-    description: siteConfig.heroDescription,
+    title: `${siteConfig.fullName} | Portfolio & Digital Solutions`,
+    description:
+      "Recognized as the best freelance digital marketer and SEO expert in Malappuram, Kerala, showcasing innovative strategies, web development, and high-end digital solutions.",
   },
   twitter: {
     card: "summary_large_image",
@@ -91,19 +94,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     alternateName: siteConfig.brandName,
     url: siteConfig.siteUrl,
     jobTitle: siteConfig.roleTitle,
-    description: siteConfig.heroDescription,
+    description:
+      "Freelance digital marketer, SEO expert in Malappuram, Kerala, creative designer, and web developer.",
     sameAs: siteConfig.socialLinks.map((link) => link.href),
   };
 
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${syne.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#08090D] text-white antialiased selection:bg-[#4263FF]/35 selection:text-white">
+      <body className="min-h-screen bg-[#05070a] text-white antialiased selection:bg-[#007bff]/35 selection:text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#4263FF] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#007bff] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none"
         >
           Skip to main content
         </a>
@@ -111,7 +116,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {children}
+        <MotionProvider>
+          <div className="relative flex min-h-screen flex-col bg-[#05070a] text-white">
+            <Navbar />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );

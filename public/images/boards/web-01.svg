@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" fill="none">
+  <rect width="1200" height="880" fill="#05070A" />
+  <circle cx="600" cy="220" r="340" fill="#007BFF" fill-opacity="0.18" />
+  <!-- Dark Editorial SaaS / Agency Web Frame -->
+  <rect x="110" y="100" width="980" height="680" rx="26" fill="#0B1017" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" />
+  <line x1="110" y1="164" x2="1090" y2="164" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <circle cx="158" cy="132" r="6" fill="#FFFFFF" fill-opacity="0.25" />
+  <circle cx="180" cy="132" r="6" fill="#FFFFFF" fill-opacity="0.25" />
+  <circle cx="202" cy="132" r="6" fill="#007BFF" />
+  <rect x="460" y="120" width="280" height="24" rx="12" fill="#05070A" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <!-- Hero UI Content -->
+  <rect x="172" y="220" width="440" height="36" rx="10" fill="#FFFFFF" fill-opacity="0.92" />
+  <rect x="172" y="274" width="320" height="36" rx="10" fill="#007BFF" fill-opacity="0.88" />
+  <rect x="172" y="340" width="390" height="14" rx="7" fill="#949BA5" fill-opacity="0.45" />
+  <rect x="172" y="368" width="280" height="14" rx="7" fill="#949BA5" fill-opacity="0.3" />
+  <rect x="172" y="424" width="160" height="44" rx="22" fill="#007BFF" />
+  <rect x="350" y="424" width="144" height="44" rx="22" fill="#05070A" stroke="#FFFFFF" stroke-opacity="0.18" />
+  <!-- Interactive Preview Canvas -->
+  <rect x="668" y="218" width="360" height="260" rx="20" fill="#05070A" stroke="#38BDF8" stroke-opacity="0.4" />
+  <circle cx="848" cy="348" r="76" fill="#007BFF" fill-opacity="0.22" stroke="#38BDF8" stroke-width="2" />
+  <!-- Bottom Bento Strip -->
+  <rect x="172" y="534" width="268" height="190" rx="18" fill="#06090F" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <rect x="466" y="534" width="268" height="190" rx="18" fill="#06090F" stroke="#FFFFFF" stroke-opacity="0.08" />
+  <rect x="760" y="534" width="268" height="190" rx="18" fill="#06090F" stroke="#007BFF" stroke-opacity="0.35" />
+</svg>

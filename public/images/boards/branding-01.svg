@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" fill="none">
+  <defs>
+    <radialGradient id="br1" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#007BFF" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#05070A" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="880" fill="#06090F" />
+  <rect width="1200" height="880" fill="url(#br1)" />
+  <!-- Geometric Logo Construction Grid -->
+  <g stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1">
+    <line x1="200" y1="0" x2="200" y2="880" />
+    <line x1="600" y1="0" x2="600" y2="880" />
+    <line x1="1000" y1="0" x2="1000" y2="880" />
+    <line x1="0" y1="440" x2="1200" y2="440" />
+    <circle cx="600" cy="440" r="260" />
+    <circle cx="600" cy="440" r="165" stroke="#38BDF8" stroke-opacity="0.35" />
+  </g>
+  <!-- Crisp Monogram Mark -->
+  <path d="M 480 440 L 600 320 L 720 440 L 600 560 Z" stroke="#FFFFFF" stroke-width="12" fill="#0B1017" />
+  <circle cx="600" cy="440" r="46" fill="#007BFF" />
+  <text x="92" y="805" fill="#949BA5" font-family="monospace" font-size="18" letter-spacing="4">IDENTITY GRID · 01</text>
+</svg>

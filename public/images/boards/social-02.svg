@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="sm2" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D1524" />
+      <stop offset="100%" stop-color="#05070A" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#sm2)" />
+  <circle cx="620" cy="220" r="240" fill="#38BDF8" fill-opacity="0.14" />
+  <!-- Typographic Swiss Grid Poster -->
+  <rect x="72" y="96" width="656" height="420" rx="24" fill="#0B1017" stroke="#007BFF" stroke-opacity="0.4" stroke-width="1.5" />
+  <rect x="120" y="150" width="190" height="190" rx="95" fill="#007BFF" />
+  <rect x="350" y="150" width="320" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.9" />
+  <rect x="350" y="196" width="240" height="24" rx="12" fill="#FFFFFF" fill-opacity="0.45" />
+  <rect x="350" y="256" width="290" height="12" rx="6" fill="#949BA5" fill-opacity="0.45" />
+  <rect x="350" y="284" width="220" height="12" rx="6" fill="#949BA5" fill-opacity="0.3" />
+  <!-- Campaign Carousel Strip -->
+  <rect x="72" y="556" width="204" height="260" rx="18" fill="#0B1017" stroke="#FFFFFF" stroke-opacity="0.1" />
+  <rect x="298" y="556" width="204" height="260" rx="18" fill="#0F1828" stroke="#38BDF8" stroke-opacity="0.35" />
+  <rect x="524" y="556" width="204" height="260" rx="18" fill="#0B1017" stroke="#FFFFFF" stroke-opacity="0.1" />
+  <circle cx="400" cy="686" r="46" fill="#38BDF8" fill-opacity="0.22" stroke="#38BDF8" stroke-width="2" />
+  <text x="545" y="886" fill="#949BA5" font-family="monospace" font-size="14" letter-spacing="3">POSTER · 02</text>
+</svg>

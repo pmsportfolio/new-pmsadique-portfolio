@@ -126,11 +126,11 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative border-t border-white/[0.06] bg-[#08090D] py-24 sm:py-32"
+      className="relative bg-[#05070a] pt-32 pb-24 sm:pt-36 sm:pb-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-96 w-96 rounded-full bg-[#4263FF]/14 blur-[150px]"
+        className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-96 w-96 rounded-full bg-[#007bff]/14 blur-[150px]"
       />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -146,22 +146,21 @@ export function ContactSection() {
           {/* Editable Direct Contact Details + WhatsApp CTA */}
           <div className="flex flex-col justify-between gap-6 lg:col-span-5">
             <Reveal className="space-y-4">
-              {/* WhatsApp Primary Direct Card */}
-              <div className="relative overflow-hidden rounded-2xl border border-[#4263FF]/35 bg-gradient-to-br from-[#111318] via-[#111318] to-[#4263FF]/15 p-6 sm:p-7">
+              <div className="relative overflow-hidden rounded-2xl border border-[#007bff]/35 bg-gradient-to-br from-[#0b1017] via-[#0b1017] to-[#007bff]/15 p-6 sm:p-7">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#4263FF]/35 bg-[#4263FF]/15 px-3 py-1 font-mono text-[11px] font-medium text-[#9DB1FF]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#4263FF]" />
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#007bff]/35 bg-[#007bff]/15 px-3 py-1 font-mono text-[11px] font-medium text-[#38bdf8]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#007bff]" />
                     Fastest Response
                   </span>
                   <MessageCircle
-                    className="h-5 w-5 text-[#4263FF]"
+                    className="h-5 w-5 text-[#007bff]"
                     aria-hidden="true"
                   />
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-bold text-white">
                   Chat on WhatsApp
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
+                <p className="mt-2 text-sm leading-relaxed text-[#949ba5]">
                   Prefer instant messaging? Start a direct conversation to
                   discuss timelines, creative direction, or website scope.
                 </p>
@@ -172,27 +171,26 @@ export function ContactSection() {
                   href={whatsappDirectHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#4263FF] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(66,99,255,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#5372FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4263FF]"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#007bff] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(0,123,255,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1a88ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff]"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Message on WhatsApp</span>
                 </a>
               </div>
 
-              {/* Editable Contact Metadata Cards */}
-              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#111318] p-6">
+              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#0b1017] p-6">
                 <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#08090D] text-[#4263FF]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] text-[#007bff]">
                       <Mail className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
-                      <p className="font-mono text-[11px] tracking-wider text-[#A1A1AA] uppercase">
+                      <p className="font-mono text-[11px] tracking-wider text-[#949ba5] uppercase">
                         Email (Editable)
                       </p>
                       <a
                         href={`mailto:${siteConfig.contact.email}`}
-                        className="text-sm font-medium text-white transition-colors hover:text-[#9DB1FF]"
+                        className="text-sm font-medium text-white transition-colors hover:text-[#38bdf8]"
                       >
                         {siteConfig.contact.email}
                       </a>
@@ -202,7 +200,7 @@ export function ContactSection() {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email address"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#08090D] px-3 font-mono text-xs text-[#A1A1AA] transition-colors hover:border-[#4263FF]/50 hover:text-white"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#05070a] px-3 font-mono text-xs text-[#949ba5] transition-colors hover:border-[#007bff]/50 hover:text-white"
                   >
                     {copiedEmail ? (
                       <>
@@ -219,11 +217,11 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex items-center gap-3.5 border-b border-white/[0.06] py-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#08090D] text-[#4263FF]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] text-[#007bff]">
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="font-mono text-[11px] tracking-wider text-[#A1A1AA] uppercase">
+                    <p className="font-mono text-[11px] tracking-wider text-[#949ba5] uppercase">
                       Location
                     </p>
                     <p className="text-sm font-medium text-white">
@@ -233,11 +231,11 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex items-center gap-3.5 pt-2">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#08090D] text-[#4263FF]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] text-[#007bff]">
                     <Clock className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="font-mono text-[11px] tracking-wider text-[#A1A1AA] uppercase">
+                    <p className="font-mono text-[11px] tracking-wider text-[#949ba5] uppercase">
                       Response Window
                     </p>
                     <p className="text-sm font-medium text-white">
@@ -252,7 +250,7 @@ export function ContactSection() {
           {/* Interactive Contact Form */}
           <div className="lg:col-span-7">
             <Reveal delay={0.1}>
-              <div className="rounded-3xl border border-white/[0.08] bg-[#111318] p-6 sm:p-9">
+              <div className="rounded-3xl border border-white/[0.08] bg-[#0b1017] p-6 sm:p-9">
                 {status === "success" ? (
                   <div
                     role="status"
@@ -266,7 +264,7 @@ export function ContactSection() {
                       <h3 className="font-display text-2xl font-bold text-white">
                         Inquiry Sent Successfully
                       </h3>
-                      <p className="mt-2 max-w-lg text-base leading-relaxed text-[#A1A1AA]">
+                      <p className="mt-2 max-w-lg text-base leading-relaxed text-[#949ba5]">
                         {serverMessage}
                       </p>
                     </div>
@@ -275,7 +273,7 @@ export function ContactSection() {
                         href={whatsappWithFormHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full bg-[#4263FF] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#5372FF]"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#007bff] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a88ff]"
                       >
                         <MessageCircle className="h-4 w-4" aria-hidden="true" />
                         <span>Also Continue on WhatsApp</span>
@@ -306,7 +304,7 @@ export function ContactSection() {
                           htmlFor="contact-name"
                           className="block text-sm font-medium text-white"
                         >
-                          Your Name <span className="text-[#4263FF]">*</span>
+                          Your Name <span className="text-[#007bff]">*</span>
                         </label>
                         <input
                           id="contact-name"
@@ -326,10 +324,10 @@ export function ContactSection() {
                             errors.name ? "contact-name-error" : undefined
                           }
                           placeholder="e.g. Alex Rivera"
-                          className={`mt-2 w-full rounded-xl border bg-[#08090D] px-4 py-3 text-sm text-white placeholder-[#A1A1AA]/50 transition-colors focus:outline-none ${
+                          className={`mt-2 w-full rounded-xl border bg-[#05070a] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
                             errors.name
                               ? "border-rose-500/70 focus:border-rose-400"
-                              : "border-white/10 focus:border-[#4263FF]"
+                              : "border-white/10 focus:border-[#007bff]"
                           }`}
                         />
                         {errors.name ? (
@@ -347,7 +345,7 @@ export function ContactSection() {
                           htmlFor="contact-email"
                           className="block text-sm font-medium text-white"
                         >
-                          Email Address <span className="text-[#4263FF]">*</span>
+                          Email Address <span className="text-[#007bff]">*</span>
                         </label>
                         <input
                           id="contact-email"
@@ -367,10 +365,10 @@ export function ContactSection() {
                             errors.email ? "contact-email-error" : undefined
                           }
                           placeholder="you@example.com"
-                          className={`mt-2 w-full rounded-xl border bg-[#08090D] px-4 py-3 text-sm text-white placeholder-[#A1A1AA]/50 transition-colors focus:outline-none ${
+                          className={`mt-2 w-full rounded-xl border bg-[#05070a] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
                             errors.email
                               ? "border-rose-500/70 focus:border-rose-400"
-                              : "border-white/10 focus:border-[#4263FF]"
+                              : "border-white/10 focus:border-[#007bff]"
                           }`}
                         />
                         {errors.email ? (
@@ -398,7 +396,7 @@ export function ContactSection() {
                         onChange={(e) =>
                           setForm({ ...form, service: e.target.value })
                         }
-                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#08090D] px-4 py-3 text-sm text-white transition-colors focus:border-[#4263FF] focus:outline-none"
+                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#05070a] px-4 py-3 text-sm text-white transition-colors focus:border-[#007bff] focus:outline-none"
                       >
                         {servicesList.map((service) => (
                           <option key={service.id} value={service.title}>
@@ -416,7 +414,7 @@ export function ContactSection() {
                         htmlFor="contact-message"
                         className="block text-sm font-medium text-white"
                       >
-                        Project Details <span className="text-[#4263FF]">*</span>
+                        Project Details <span className="text-[#007bff]">*</span>
                       </label>
                       <textarea
                         id="contact-message"
@@ -435,10 +433,10 @@ export function ContactSection() {
                           errors.message ? "contact-message-error" : undefined
                         }
                         placeholder="Tell me about your goals, timeline, and what you'd like to create..."
-                        className={`mt-2 w-full resize-y rounded-xl border bg-[#08090D] px-4 py-3 text-sm text-white placeholder-[#A1A1AA]/50 transition-colors focus:outline-none ${
+                        className={`mt-2 w-full resize-y rounded-xl border bg-[#05070a] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
                           errors.message
                             ? "border-rose-500/70 focus:border-rose-400"
-                            : "border-white/10 focus:border-[#4263FF]"
+                            : "border-white/10 focus:border-[#007bff]"
                         }`}
                       />
                       {errors.message ? (
@@ -464,7 +462,7 @@ export function ContactSection() {
                       <button
                         type="submit"
                         disabled={status === "submitting"}
-                        className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#4263FF] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(66,99,255,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#5372FF] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                        className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#007bff] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(0,123,255,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1a88ff] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                       >
                         <Send className="h-4 w-4" aria-hidden="true" />
                         <span>
@@ -474,7 +472,7 @@ export function ContactSection() {
                         </span>
                       </button>
 
-                      <span className="font-mono text-xs text-[#A1A1AA]">
+                      <span className="font-mono text-xs text-[#949ba5]">
                         Direct · No spam, ever.
                       </span>
                     </div>

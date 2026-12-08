@@ -19,9 +19,9 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 84px",
-          backgroundColor: "#08090D",
+          backgroundColor: "#05070a",
           backgroundImage:
-            "radial-gradient(circle at 85% 20%, rgba(66, 99, 255, 0.28), transparent 45%), radial-gradient(circle at 18% 85%, rgba(124, 58, 237, 0.22), transparent 48%)",
+            "radial-gradient(circle at 50% 35%, rgba(26, 32, 48, 0.9), transparent 70%), radial-gradient(circle at 80% 20%, rgba(0, 123, 255, 0.25), transparent 45%)",
           color: "#FFFFFF",
           fontFamily: "sans-serif",
         }}
@@ -42,12 +42,12 @@ export default function OpenGraphImage() {
             }}
           >
             <span>SADiQUE</span>
-            <span style={{ color: "#4263FF" }}>.</span>
+            <span style={{ color: "#007bff" }}>.</span>
           </div>
           <div
             style={{
               fontSize: 18,
-              color: "#A1A1AA",
+              color: "#949ba5",
               border: "1px solid rgba(255,255,255,0.14)",
               borderRadius: 999,
               padding: "10px 22px",
@@ -62,11 +62,11 @@ export default function OpenGraphImage() {
             style={{
               fontSize: 18,
               letterSpacing: "0.24em",
-              color: "#4263FF",
+              color: "#38bdf8",
               fontWeight: 700,
             }}
           >
-            HELLO, I&apos;M
+            WELCOME · PORTFOLIO
           </div>
           <div
             style={{
@@ -80,12 +80,12 @@ export default function OpenGraphImage() {
           </div>
           <div
             style={{
-              fontSize: 28,
-              color: "#A1A1AA",
+              fontSize: 26,
+              color: "#949ba5",
               fontWeight: 500,
             }}
           >
-            {siteConfig.roleTitle}
+            Digital Marketer &amp; SEO Expert · Malappuram, Kerala
           </div>
         </div>
 
@@ -97,10 +97,10 @@ export default function OpenGraphImage() {
             borderTop: "1px solid rgba(255,255,255,0.1)",
             paddingTop: 26,
             fontSize: 20,
-            color: "#A1A1AA",
+            color: "#949ba5",
           }}
         >
-          <span>Design · Marketing · Web Development</span>
+          <span>Design · Branding · Motion · Web · SEO</span>
           <span style={{ color: "#FFFFFF" }}>Creative Digital Professional</span>
         </div>
       </div>
