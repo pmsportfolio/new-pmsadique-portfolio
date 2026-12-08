@@ -18,12 +18,12 @@ export default function AboutPage() {
   const whatsappUrl = getWhatsAppUrl();
 
   return (
-    <>
+    <div className="pt-14 sm:pt-16">
       <AboutSection />
       <SkillsSection />
       <ProcessSection />
-      <section className="border-t border-white/[0.06] bg-[#05070a] py-20 sm:py-24">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-3xl border border-white/[0.08] bg-[#0b1017] px-6 py-10 sm:px-10 lg:flex-row lg:items-center">
+      <section className="border-t border-white/[0.06] bg-[#000000] py-20 sm:py-24">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-3xl border border-white/[0.08] bg-[#060709] px-6 py-10 sm:px-10 lg:flex-row lg:items-center">
           <div>
             <p className="font-mono text-xs tracking-[0.22em] text-[#38bdf8] uppercase">
               DIRECT COLLABORATION
@@ -48,7 +48,7 @@ export default function AboutPage() {
             </a>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#05070a] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#38bdf8]/50"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#000000] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#38bdf8]/50"
             >
               <span>Contact Form</span>
               <ArrowUpRight className="h-4 w-4 text-[#007bff]" aria-hidden="true" />
@@ -56,6 +56,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

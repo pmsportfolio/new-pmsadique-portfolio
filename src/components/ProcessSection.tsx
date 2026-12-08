@@ -9,11 +9,11 @@ export function ProcessSection() {
     <section
       id="process"
       aria-labelledby="process-heading"
-      className="relative border-t border-white/[0.06] bg-[#070a10] py-24 sm:py-28"
+      className="relative border-t border-white/[0.06] bg-[#000000] py-24 sm:py-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-1/4 bottom-0 -z-10 h-72 w-96 rounded-full bg-[#007bff]/10 blur-[140px]"
+        className="pointer-events-none absolute right-1/4 bottom-0 -z-10 h-72 w-96 rounded-full bg-[#007bff]/[0.035] blur-[140px]"
       />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -35,9 +35,9 @@ export function ProcessSection() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {processSteps.map((item, index) => (
               <Reveal key={item.step} delay={0.07 * index}>
-                <div className="group relative flex h-full flex-col rounded-2xl border border-white/[0.08] bg-[#0b1017] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#007bff]/50">
+                <div className="group relative flex h-full flex-col rounded-2xl border border-white/[0.08] bg-[#060709] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#007bff]/50">
                   <div className="flex items-center justify-between">
-                    <span className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#007bff]/35 bg-[#05070a] font-mono text-xs font-semibold text-[#38bdf8] transition-colors duration-300 group-hover:bg-[#007bff] group-hover:text-white">
+                    <span className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#007bff]/35 bg-[#000000] font-mono text-xs font-semibold text-[#38bdf8] transition-colors duration-300 group-hover:bg-[#007bff] group-hover:text-white">
                       {item.step}
                     </span>
 

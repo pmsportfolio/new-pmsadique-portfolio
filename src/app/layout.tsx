@@ -1,10 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Syne, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import {
+  Syne,
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+  Oswald,
+} from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/data/portfolio";
 import { MotionProvider } from "@/components/ui/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+
+const oswald = Oswald({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-oswald",
+  display: "swap",
+});
 
 const syne = Syne({
   subsets: ["latin"],
@@ -28,7 +40,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#05070a",
+  themeColor: "#000000",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -103,9 +115,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${syne.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
+      suppressHydrationWarning
+      className={`${oswald.variable} ${syne.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
     >
-      <body className="min-h-screen bg-[#05070a] text-white antialiased selection:bg-[#007bff]/35 selection:text-white">
+      <body className="min-h-screen bg-[#000000] text-white antialiased selection:bg-[#007bff]/35 selection:text-white">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#007bff] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none"
@@ -117,7 +130,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <MotionProvider>
-          <div className="relative flex min-h-screen flex-col bg-[#05070a] text-white">
+          <div className="relative flex min-h-screen flex-col bg-[#000000] text-white">
             <Navbar />
             <main id="main-content" className="flex-1">
               {children}

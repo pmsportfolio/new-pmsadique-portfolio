@@ -21,17 +21,17 @@ interface PortfolioSectionProps {
 export function PortfolioSection({
   showViewAllLink = false,
 }: PortfolioSectionProps) {
-  const [selectedFilter, setSelectedFilter] =
-    useState<BoardFilter>("All Works");
+  const [selectedFilter, setSelectedFilter] = useState<BoardFilter>(
+    "Social Media Creatives"
+  );
   const [activeLightbox, setActiveLightbox] = useState<{
     item: BoardWorkItem;
     boardTitle: string;
   } | null>(null);
 
-  const visibleBoards: PortfolioBoard[] =
-    selectedFilter === "All Works"
-      ? portfolioBoards
-      : portfolioBoards.filter((board) => board.id === selectedFilter);
+  const visibleBoards: PortfolioBoard[] = portfolioBoards.filter(
+    (board) => board.id === selectedFilter
+  );
 
   useEffect(() => {
     if (!activeLightbox) return;
@@ -48,12 +48,12 @@ export function PortfolioSection({
     <section
       id="works"
       aria-labelledby="works-heading"
-      className="relative border-t border-white/[0.06] bg-[#05070a] py-24 sm:py-32"
+      className="relative border-t border-white/[0.06] bg-[#000000] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Top Centered Section Header & Filter Tabs */}
         <Reveal className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0b1017] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.24em] text-[#949ba5] uppercase">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#060709] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.24em] text-[#949ba5] uppercase">
             <span className="h-1.5 w-1.5 rounded-full bg-[#007bff]" />
             SELECTED WORKS
           </span>
@@ -74,7 +74,7 @@ export function PortfolioSection({
           <div
             role="tablist"
             aria-label="Filter portfolio showcase boards"
-            className="mt-9 inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-white/[0.08] bg-[#0b1017] p-1.5"
+            className="mt-9 inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-white/[0.08] bg-[#060709] p-1.5"
           >
             {boardFilters.map((filter) => {
               const isSelected = selectedFilter === filter;
@@ -133,12 +133,12 @@ export function PortfolioSection({
                   style={{
                     border: "1px solid rgba(56, 189, 248, 0.25)",
                   }}
-                  className="relative mt-7 w-full overflow-hidden rounded-[2rem] bg-[#070b12]/90 p-5 shadow-[0_0_80px_rgba(0,123,255,0.07)] sm:p-8 lg:p-10"
+                  className="relative mt-7 w-full overflow-hidden rounded-[2rem] bg-[#050608]/95 p-5 shadow-[0_0_50px_rgba(0,123,255,0.03)] sm:p-8 lg:p-10"
                 >
                   {/* Soft ambient radial backlight inside frame */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-28 left-1/2 h-64 w-3/4 -translate-x-1/2 rounded-full bg-[#007bff]/12 blur-[110px]"
+                    className="pointer-events-none absolute -top-28 left-1/2 h-64 w-3/4 -translate-x-1/2 rounded-full bg-[#007bff]/[0.035] blur-[120px]"
                   />
 
                   <div className="relative grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-7">
@@ -153,11 +153,11 @@ export function PortfolioSection({
                           })
                         }
                         aria-label={`Open ${item.title} preview`}
-                        className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b1017] text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#38bdf8]/45 hover:shadow-[0_20px_42px_rgba(0,123,255,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff]"
+                        className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060709] text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#38bdf8]/45 hover:shadow-[0_20px_42px_rgba(0,123,255,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff]"
                       >
                         {/* Clean Equal-Aspect Artwork Frame */}
                         <div
-                          className={`relative ${board.aspectClass} w-full overflow-hidden bg-[#05070a]`}
+                          className={`relative ${board.aspectClass} w-full overflow-hidden bg-[#000000]`}
                         >
                           <Image
                             src={item.image}
@@ -175,7 +175,7 @@ export function PortfolioSection({
 
                           <span
                             aria-hidden="true"
-                            className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#05070a]/80 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100"
+                            className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#000000]/80 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100"
                           >
                             <Expand className="h-4 w-4 text-[#38bdf8]" />
                           </span>
@@ -205,7 +205,7 @@ export function PortfolioSection({
           <Reveal className="mt-14 flex justify-center">
             <Link
               href="/portfolio"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0b1017] px-6 py-3 text-sm font-semibold text-white transition-all hover:border-[#38bdf8]/50 hover:bg-[#111824]"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#060709] px-6 py-3 text-sm font-semibold text-white transition-all hover:border-[#38bdf8]/50 hover:bg-[#0b0d12]"
             >
               <span>View Full Portfolio Archive</span>
               <ArrowUpRight
@@ -236,18 +236,18 @@ export function PortfolioSection({
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0b1017] shadow-2xl"
+              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#060709] shadow-2xl"
             >
               <button
                 type="button"
                 onClick={() => setActiveLightbox(null)}
                 aria-label="Close artwork preview"
-                className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#05070a]/90 text-white transition-colors hover:border-[#007bff] hover:bg-[#007bff]"
+                className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#000000]/90 text-white transition-colors hover:border-[#007bff] hover:bg-[#007bff]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              <div className="relative aspect-[16/10] w-full bg-[#05070a]">
+              <div className="relative aspect-[16/10] w-full bg-[#000000]">
                 <Image
                   src={activeLightbox.item.image}
                   alt={activeLightbox.item.imageAlt}
@@ -280,7 +280,7 @@ export function PortfolioSection({
                   {activeLightbox.item.description}
                 </p>
 
-                <div className="mt-6 grid grid-cols-1 gap-5 rounded-2xl border border-white/[0.08] bg-[#05070a] p-5 sm:grid-cols-2">
+                <div className="mt-6 grid grid-cols-1 gap-5 rounded-2xl border border-white/[0.08] bg-[#000000] p-5 sm:grid-cols-2">
                   <div>
                     <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-[#949ba5] uppercase">
                       <Layers
@@ -303,7 +303,7 @@ export function PortfolioSection({
                       {activeLightbox.item.tools.map((tool) => (
                         <span
                           key={tool}
-                          className="rounded-lg border border-white/10 bg-[#0b1017] px-3 py-1 font-mono text-xs text-white"
+                          className="rounded-lg border border-white/10 bg-[#060709] px-3 py-1 font-mono text-xs text-white"
                         >
                           {tool}
                         </span>

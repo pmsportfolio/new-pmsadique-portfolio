@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg-primary: #05070a;
-  --color-bg-secondary: #0b1017;
-  --color-bg-elevated: #111824;
+  --color-bg-primary: #000000;
+  --color-bg-secondary: #060709;
+  --color-bg-elevated: #0b0c10;
   --color-text-primary: #ffffff;
   --color-text-secondary: #949ba5;
   --color-accent: #007bff;
   --color-highlight: #38bdf8;
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-syne), var(--font-plus-jakarta), ui-sans-serif, sans-serif;
+  --font-condensed: var(--font-oswald), var(--font-syne), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -21,12 +22,12 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
-    background-color: #05070a;
+    background-color: #000000;
     color: #ffffff;
   }
 
   body {
-    background-color: #05070a;
+    background-color: #000000;
     color: #ffffff;
     font-family: var(--font-sans);
     overflow-x: hidden;
@@ -44,60 +45,21 @@ section[id] {
   scroll-margin-top: 5.5rem;
 }
 
-/* Signature hero radial gradient (#1a2030 -> #05070a) */
-.bg-hero-radial {
-  background: radial-gradient(circle at 50% 38%, #1a2030 0%, #05070a 70%);
-}
-
-/* Subtle architectural grid background */
-.bg-studio-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* Subtle glassmorphic panel */
-.glass-panel {
-  background: linear-gradient(
-    180deg,
-    rgba(11, 16, 23, 0.82) 0%,
-    rgba(11, 16, 23, 0.6) 100%
+/* Pure black background with an almost imperceptible subtle blue shade */
+.bg-hero-black {
+  background: radial-gradient(
+    ellipse 55% 42% at 50% 45%,
+    rgba(0, 123, 255, 0.035) 0%,
+    #000000 72%
   );
+}
+
+/* Subtle glassmorphic panel on pure black */
+.glass-panel {
+  background: rgba(6, 7, 9, 0.84);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* 3D revealUp animation for animated Portfolio display title */
-@keyframes revealUp {
-  0% {
-    opacity: 0;
-    transform: perspective(900px) translateY(58px) rotateX(-75deg);
-    filter: blur(6px);
-  }
-  65% {
-    opacity: 1;
-    filter: blur(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(900px) translateY(0) rotateX(0deg);
-    filter: blur(0px);
-  }
-}
-
-.animate-reveal-up {
-  display: inline-block;
-  transform-origin: 50% 80%;
-  animation: revealUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.letter-glow-blue {
-  color: #007bff;
-  text-shadow:
-    0 0 22px rgba(0, 123, 255, 0.72),
-    0 0 48px rgba(0, 123, 255, 0.38);
 }
 
 /* Subtle dark ambient scrollbars */
@@ -106,11 +68,11 @@ section[id] {
 }
 
 ::-webkit-scrollbar-track {
-  background: #05070a;
+  background: #000000;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1a2232;
+  background: #171920;
   border-radius: 9999px;
 }
 
@@ -121,12 +83,5 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .animate-reveal-up {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    filter: none;
   }
 }

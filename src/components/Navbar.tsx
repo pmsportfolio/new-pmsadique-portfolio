@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { navLinks, siteConfig } from "@/data/portfolio";
 
 export function Navbar() {
@@ -35,7 +35,7 @@ export function Navbar() {
     <header
       className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "border-b border-white/[0.08] bg-[#05070a]/85 py-3.5 backdrop-blur-xl"
+          ? "border-b border-white/[0.08] bg-black/85 py-3.5 backdrop-blur-xl"
           : "bg-transparent py-5"
       }`}
     >
@@ -54,8 +54,8 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop Links */}
-        <ul className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-[#0b1017]/80 px-2 py-1.5 backdrop-blur-md md:flex">
+        {/* Desktop Links (Right-aligned without Let's Talk CTA button) */}
+        <ul className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-[#060709]/85 px-2 py-1.5 backdrop-blur-md md:flex">
           {navLinks.map((link) => {
             const isActive =
               link.href === "/"
@@ -90,34 +90,21 @@ export function Navbar() {
           })}
         </ul>
 
-        {/* Right Action + Mobile Toggle */}
-        <div className="flex items-center gap-3">
-          <Link
-            href="/contact"
-            className="group hidden items-center gap-2 rounded-full bg-[#007bff] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(0,123,255,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1a88ff] hover:shadow-[0_0_32px_rgba(0,123,255,0.48)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff] sm:inline-flex"
-          >
-            <span>Let&apos;s Talk</span>
-            <ArrowUpRight
-              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation-drawer"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0b1017] text-white transition-colors hover:border-[#007bff]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff] md:hidden"
-          >
-            {mobileOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
+        {/* Mobile Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation-drawer"
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#060709] text-white transition-colors hover:border-[#007bff]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff] md:hidden"
+        >
+          {mobileOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
       </nav>
 
       {/* Mobile Drawer */}
@@ -129,7 +116,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="mx-4 mt-3 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1017]/95 p-5 shadow-2xl backdrop-blur-xl md:hidden"
+            className="mx-4 mt-3 overflow-hidden rounded-2xl border border-white/10 bg-[#060709]/95 p-5 shadow-2xl backdrop-blur-xl md:hidden"
           >
             <ul className="flex flex-col gap-1">
               {navLinks.map((link) => {
@@ -158,19 +145,9 @@ export function Navbar() {
                 );
               })}
             </ul>
-            <div className="mt-4 border-t border-white/10 pt-4">
-              <Link
-                href="/contact"
-                onClick={() => setMobileOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#007bff] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a88ff]"
-              >
-                <span>Let&apos;s Talk</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <p className="mt-3 text-center font-mono text-xs text-[#949ba5]">
-                {siteConfig.domain}
-              </p>
-            </div>
+            <p className="mt-4 border-t border-white/10 pt-3 text-center font-mono text-xs text-[#949ba5]">
+              {siteConfig.domain}
+            </p>
           </motion.div>
         ) : null}
       </AnimatePresence>

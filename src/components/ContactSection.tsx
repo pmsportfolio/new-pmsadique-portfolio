@@ -126,11 +126,11 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative bg-[#05070a] pt-32 pb-24 sm:pt-36 sm:pb-28"
+      className="relative bg-[#000000] pt-32 pb-24 sm:pt-36 sm:pb-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-96 w-96 rounded-full bg-[#007bff]/14 blur-[150px]"
+        className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-96 w-96 rounded-full bg-[#007bff]/[0.04] blur-[150px]"
       />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -178,10 +178,10 @@ export function ContactSection() {
                 </a>
               </div>
 
-              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#0b1017] p-6">
+              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-[#060709] p-6">
                 <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] text-[#007bff]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#000000] text-[#007bff]">
                       <Mail className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
@@ -200,7 +200,7 @@ export function ContactSection() {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-label="Copy email address"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#05070a] px-3 font-mono text-xs text-[#949ba5] transition-colors hover:border-[#007bff]/50 hover:text-white"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#000000] px-3 font-mono text-xs text-[#949ba5] transition-colors hover:border-[#007bff]/50 hover:text-white"
                   >
                     {copiedEmail ? (
                       <>
@@ -217,7 +217,7 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex items-center gap-3.5 border-b border-white/[0.06] py-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] text-[#007bff]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#000000] text-[#007bff]">
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -231,7 +231,7 @@ export function ContactSection() {
                 </div>
 
                 <div className="flex items-center gap-3.5 pt-2">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] text-[#007bff]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#000000] text-[#007bff]">
                     <Clock className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -250,7 +250,7 @@ export function ContactSection() {
           {/* Interactive Contact Form */}
           <div className="lg:col-span-7">
             <Reveal delay={0.1}>
-              <div className="rounded-3xl border border-white/[0.08] bg-[#0b1017] p-6 sm:p-9">
+              <div className="rounded-3xl border border-white/[0.08] bg-[#060709] p-6 sm:p-9">
                 {status === "success" ? (
                   <div
                     role="status"
@@ -324,7 +324,7 @@ export function ContactSection() {
                             errors.name ? "contact-name-error" : undefined
                           }
                           placeholder="e.g. Alex Rivera"
-                          className={`mt-2 w-full rounded-xl border bg-[#05070a] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
+                          className={`mt-2 w-full rounded-xl border bg-[#000000] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
                             errors.name
                               ? "border-rose-500/70 focus:border-rose-400"
                               : "border-white/10 focus:border-[#007bff]"
@@ -365,7 +365,7 @@ export function ContactSection() {
                             errors.email ? "contact-email-error" : undefined
                           }
                           placeholder="you@example.com"
-                          className={`mt-2 w-full rounded-xl border bg-[#05070a] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
+                          className={`mt-2 w-full rounded-xl border bg-[#000000] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
                             errors.email
                               ? "border-rose-500/70 focus:border-rose-400"
                               : "border-white/10 focus:border-[#007bff]"
@@ -396,7 +396,7 @@ export function ContactSection() {
                         onChange={(e) =>
                           setForm({ ...form, service: e.target.value })
                         }
-                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#05070a] px-4 py-3 text-sm text-white transition-colors focus:border-[#007bff] focus:outline-none"
+                        className="mt-2 w-full rounded-xl border border-white/10 bg-[#000000] px-4 py-3 text-sm text-white transition-colors focus:border-[#007bff] focus:outline-none"
                       >
                         {servicesList.map((service) => (
                           <option key={service.id} value={service.title}>
@@ -433,7 +433,7 @@ export function ContactSection() {
                           errors.message ? "contact-message-error" : undefined
                         }
                         placeholder="Tell me about your goals, timeline, and what you'd like to create..."
-                        className={`mt-2 w-full resize-y rounded-xl border bg-[#05070a] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
+                        className={`mt-2 w-full resize-y rounded-xl border bg-[#000000] px-4 py-3 text-sm text-white placeholder-[#949ba5]/50 transition-colors focus:outline-none ${
                           errors.message
                             ? "border-rose-500/70 focus:border-rose-400"
                             : "border-white/10 focus:border-[#007bff]"

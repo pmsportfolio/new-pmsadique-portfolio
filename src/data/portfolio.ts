@@ -1,5 +1,4 @@
 export type BoardFilter =
-  | "All Works"
   | "Social Media Creatives"
   | "Branding & Logos"
   | "Web Development"
@@ -18,7 +17,7 @@ export interface BoardWorkItem {
 }
 
 export interface PortfolioBoard {
-  id: Exclude<BoardFilter, "All Works">;
+  id: BoardFilter;
   titleWhite: string;
   titleAccent: string;
   aspectClass: "aspect-[4/5]" | "aspect-[4/3]";
@@ -54,6 +53,16 @@ export interface AgencyExperience {
   highlights: string[];
 }
 
+export interface BlogPost {
+  id: string;
+  title: string;
+  category: "SEO" | "Digital Marketing" | "Web Development" | "Design";
+  readTime: string;
+  summary: string;
+  sections: { heading: string; body: string }[];
+  isDraftPlaceholder: boolean;
+}
+
 export interface ProcessStep {
   step: string;
   title: string;
@@ -79,8 +88,8 @@ export const siteConfig = {
   tagline: "Creative Digital Professional.",
   domain: "pmsadique.in",
   siteUrl: "https://pmsadique.in",
-  heroBadgeTop: "WELCOME",
-  heroDisplayTitle: "Portfolio",
+  heroBadgeTop: "PORTFOLIO",
+  heroDisplayTitle: "Muhammed Sadique",
   heroBottomBadge: "MUHAMMED SADIQUE",
   heroDescription:
     "I create meaningful digital experiences through creative design, modern websites and strategic marketing.",
@@ -124,14 +133,12 @@ export const siteConfig = {
 
 export const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Portfolio", href: "/portfolio" },
-  { label: "About", href: "/about" },
-  { label: "Services", href: "/services" },
+  { label: "Service", href: "/services" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 
 export const boardFilters: BoardFilter[] = [
-  "All Works",
   "Social Media Creatives",
   "Branding & Logos",
   "Web Development",
@@ -557,3 +564,90 @@ export function getWhatsAppUrl(customMessage?: string): string {
   );
   return `https://wa.me/${digits}?text=${text}`;
 }
+
+/**
+ * Editable Blog articles.
+ * Replace or expand these starter articles in src/data/portfolio.ts.
+ */
+export const blogPosts: BlogPost[] = [
+  {
+    id: "local-seo-kerala-businesses",
+    title: "Technical & Local SEO Essentials for Growing Brands in Kerala",
+    category: "SEO",
+    readTime: "4 min read",
+    summary:
+      "How clean heading hierarchy, fast Core Web Vitals, and local search intent help businesses across Malappuram and Kerala build lasting organic visibility.",
+    sections: [
+      {
+        heading: "1. Structure One Clear H1 Around Real Search Intent",
+        body: "Search engines rely on semantic hierarchy to understand what a page stands for. Keeping visual display titles separate from your single descriptive H1 ensures strong aesthetics without diluting keyword clarity.",
+      },
+      {
+        heading: "2. Speed & Mobile Responsiveness Come First",
+        body: "Most regional search traffic happens on mobile connections. Lightweight images, clean Next.js server rendering, and minimal render-blocking scripts keep bounce rates low and engagement steady.",
+      },
+      {
+        heading: "3. Consistent Local Signals",
+        body: "Pair clean on-page metadata and schema markup with consistent location details across your website, Google Business Profile, and social channels.",
+      },
+    ],
+    isDraftPlaceholder: true,
+  },
+  {
+    id: "meta-ads-creative-hooks",
+    title: "Why Creative Direction Matters More Than Micro-Targeting in Meta Ads",
+    category: "Digital Marketing",
+    readTime: "5 min read",
+    summary:
+      "Breaking down how thumb-stopping visual hierarchy, clear messaging, and rapid creative testing drive better ad performance.",
+    sections: [
+      {
+        heading: "1. Lead with Visual Clarity in the First Second",
+        body: "Modern ad algorithms optimize delivery around engagement signals. High-contrast typography, clean framing, and an immediate value proposition outperform cluttered graphics.",
+      },
+      {
+        heading: "2. Test Distinct Angles, Not Minor Tweaks",
+        body: "Instead of only changing button colors, test fundamentally different hooks—problem-solution posters, product demonstrations, and concise motion reels.",
+      },
+    ],
+    isDraftPlaceholder: true,
+  },
+  {
+    id: "nextjs-design-meets-seo",
+    title: "Building High-Contrast Dark Portfolios with Next.js & Strong SEO",
+    category: "Web Development",
+    readTime: "4 min read",
+    summary:
+      "Balancing rich Framer Motion interactions and dark minimalism with fast static generation, Open Graph previews, and clean semantic markup.",
+    sections: [
+      {
+        heading: "1. Render Critical Content Server-Side",
+        body: "Keeping metadata, sitemaps, and primary headings rendered cleanly on the server ensures crawlers and social link previews read every detail immediately.",
+      },
+      {
+        heading: "2. Motion with Purpose",
+        body: "Subtle scroll reveals and micro-interactions elevate perceived craft without blocking user navigation or hurting accessibility preferences.",
+      },
+    ],
+    isDraftPlaceholder: true,
+  },
+  {
+    id: "brand-consistency-social-grids",
+    title: "Designing Cohesive Social Media Grids That Build Instant Brand Trust",
+    category: "Design",
+    readTime: "3 min read",
+    summary:
+      "Practical rules for typography pairing, spacing, and color restraint across Instagram carousels and brand identity systems.",
+    sections: [
+      {
+        heading: "1. Lock Two Typefaces and One Accent Color",
+        body: "Overusing fonts and gradients makes feeds look fragmented. A disciplined palette and repeatable grid rhythm create immediate recognition.",
+      },
+      {
+        heading: "2. Design for Mobile Viewing Distance",
+        body: "Always check poster contrast and headline scale at thumbnail size before publishing—if it isn't readable in a 3-column grid, simplify it.",
+      },
+    ],
+    isDraftPlaceholder: true,
+  },
+];

@@ -15,7 +15,7 @@ export function SkillsSection() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative border-t border-white/[0.06] bg-[#070a10] py-24 sm:py-28"
+      className="relative border-t border-white/[0.06] bg-[#000000] py-24 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div id="skills-heading">
@@ -29,10 +29,10 @@ export function SkillsSection() {
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {skillsAndTools.map((tool, index) => (
             <Reveal key={tool.name} delay={0.04 * index}>
-              <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0b1017] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#007bff]/45 hover:bg-[#0f1622]">
+              <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#060709] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#007bff]/45 hover:bg-[#0b0d12]">
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] font-display text-sm font-extrabold tracking-tight text-white transition-colors duration-300 group-hover:border-[#007bff]/60 group-hover:bg-[#007bff]/15 group-hover:text-[#38bdf8]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#000000] font-display text-sm font-extrabold tracking-tight text-white transition-colors duration-300 group-hover:border-[#007bff]/60 group-hover:bg-[#007bff]/15 group-hover:text-[#38bdf8]">
                       {tool.shortCode}
                     </div>
                     <span

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Camera, MapPin } from "lucide-react";
 import { aboutContent, siteConfig } from "@/data/portfolio";
 import { Reveal } from "@/components/ui/MotionPrimitives";
 
@@ -11,47 +11,53 @@ export function AboutPreviewSection() {
     <section
       id="about-preview"
       aria-labelledby="about-preview-heading"
-      className="relative border-t border-white/[0.06] bg-[#05070a] py-24 sm:py-32"
+      className="relative border-t border-white/[0.06] bg-[#000000] py-24 sm:py-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-1/4 bottom-12 -z-10 h-72 w-72 rounded-full bg-[#007bff]/10 blur-[140px]"
+        className="pointer-events-none absolute right-1/4 bottom-12 -z-10 h-72 w-72 rounded-full bg-[#007bff]/[0.03] blur-[140px]"
       />
 
       <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
         <Reveal>
-          <div className="grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[2rem] border border-white/[0.09] bg-[#0b1017] p-7 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
-            {/* Minimalist Portrait Frame */}
+          <div className="grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#060709] p-7 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
+            {/* Portrait Frame Ready for User Photo Upload */}
             <div className="lg:col-span-4">
-              <div className="relative mx-auto aspect-[4/5] max-w-[270px] overflow-hidden rounded-2xl border border-white/10 bg-[#05070a]">
+              <div className="relative mx-auto aspect-[4/5] max-w-[280px] overflow-hidden rounded-2xl border border-[#38bdf8]/25 bg-[#000000] shadow-[0_0_24px_rgba(0,123,255,0.06)]">
                 <Image
                   src={siteConfig.heroImage}
                   alt={siteConfig.heroImageAlt}
                   fill
                   loading="eager"
-                  sizes="(max-width: 1024px) 270px, 24vw"
+                  sizes="(max-width: 1024px) 280px, 24vw"
                   className="object-cover"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#05070a] to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#05070a] to-transparent"
                 />
-                <div className="glass-panel absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl px-3.5 py-2">
-                  <span className="font-display text-xs font-bold text-white">
-                    {siteConfig.brandName}
-                  </span>
-                  <span className="font-mono text-[10px] tracking-wider text-[#38bdf8] uppercase">
-                    Manjeri · Kerala
+                <div className="glass-panel absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <Camera
+                      className="h-3.5 w-3.5 text-[#38bdf8]"
+                      aria-hidden="true"
+                    />
+                    <span className="font-mono text-[10px] tracking-wider text-white uppercase">
+                      Photo Slot Ready
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10px] text-[#949ba5]">
+                    4:5
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Editorial About Copy */}
+            {/* Short Personal Introduction */}
             <div className="lg:col-span-8">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-[#05070a] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.22em] text-[#949ba5] uppercase">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-[#000000] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.22em] text-[#949ba5] uppercase">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#007bff]" />
-                {aboutContent.eyebrow}
+                {aboutContent.eyebrow} · INTRODUCTION
               </span>
 
               <h2
@@ -73,6 +79,10 @@ export function AboutPreviewSection() {
                   />
                   {siteConfig.contact.location}
                 </span>
+                <span className="text-white/20" aria-hidden="true">
+                  /
+                </span>
+                <span>{siteConfig.contact.availability}</span>
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -87,12 +97,12 @@ export function AboutPreviewSection() {
                   />
                 </Link>
 
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#05070a] px-6 py-3.5 text-sm font-semibold text-white transition-all hover:border-[#38bdf8]/45 hover:bg-[#111824]"
+                <a
+                  href="#services"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#000000] px-6 py-3.5 text-sm font-semibold text-white transition-all hover:border-[#38bdf8]/45 hover:bg-[#0b0d12]"
                 >
-                  <span>Let&apos;s Talk</span>
-                </Link>
+                  <span>View Services</span>
+                </a>
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Building2, Compass, Lightbulb, Layers, MapPin } from "lucide-react";
+import { Building2, Camera, Compass, Lightbulb, Layers, MapPin } from "lucide-react";
 import {
   aboutContent,
   agencyExperience,
@@ -12,16 +12,16 @@ import { Reveal, SectionHeading } from "@/components/ui/MotionPrimitives";
 
 const pillarIcons = [Lightbulb, Compass, Layers];
 
-export function AboutSection() {
+export function AboutSection({ compact = false }: { compact?: boolean }) {
   return (
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative bg-[#05070a] pt-32 pb-24 sm:pt-36 sm:pb-28"
+      className="relative border-t border-white/[0.06] bg-[#000000] py-24 sm:py-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/4 left-0 -z-10 h-96 w-96 rounded-full bg-[#007bff]/10 blur-[150px]"
+        className="pointer-events-none absolute top-1/4 left-0 -z-10 h-96 w-96 rounded-full bg-[#007bff]/[0.035] blur-[150px]"
       />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -44,7 +44,7 @@ export function AboutSection() {
             </div>
 
             <Reveal delay={0.22}>
-              <div className="mt-10 grid grid-cols-1 gap-4 rounded-2xl border border-white/[0.08] bg-[#0b1017] p-5 sm:grid-cols-2 sm:p-6">
+              <div className="mt-10 grid grid-cols-1 gap-4 rounded-2xl border border-white/[0.08] bg-[#060709] p-5 sm:grid-cols-2 sm:p-6">
                 <div>
                   <span className="font-mono text-[11px] tracking-[0.2em] text-[#949ba5] uppercase">
                     Availability
@@ -71,8 +71,8 @@ export function AboutSection() {
 
           <div className="flex flex-col gap-4 lg:col-span-5">
             <Reveal>
-              <div className="flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-[#0b1017] p-5">
-                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#05070a]">
+              <div className="flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-[#060709] p-5">
+                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#000000]">
                   <Image
                     src={siteConfig.heroImage}
                     alt={siteConfig.heroImageAlt}
@@ -89,8 +89,9 @@ export function AboutSection() {
                   <p className="mt-1 text-sm text-[#38bdf8]">
                     {siteConfig.roleTitle}
                   </p>
-                  <p className="mt-1 font-mono text-xs text-[#949ba5]">
-                    {siteConfig.domain}
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-[#949ba5]">
+                    <Camera className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden="true" />
+                    <span>{siteConfig.domain} · Photo Slot Ready</span>
                   </p>
                 </div>
               </div>
@@ -100,9 +101,9 @@ export function AboutSection() {
               const Icon = pillarIcons[index % pillarIcons.length];
               return (
                 <Reveal key={pillar.title} delay={0.07 * index}>
-                  <div className="group rounded-2xl border border-white/[0.08] bg-[#0b1017] p-6 transition-all duration-300 hover:border-[#007bff]/45">
+                  <div className="group rounded-2xl border border-white/[0.08] bg-[#060709] p-6 transition-all duration-300 hover:border-[#007bff]/45">
                     <div className="flex items-start gap-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#05070a] text-[#007bff] transition-colors group-hover:bg-[#007bff] group-hover:text-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#000000] text-[#007bff] transition-colors group-hover:bg-[#007bff] group-hover:text-white">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <div>
@@ -132,10 +133,10 @@ export function AboutSection() {
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             {agencyExperience.map((agency, index) => (
               <Reveal key={agency.name} delay={0.08 * index}>
-                <article className="group flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#0b1017] p-7 transition-all duration-300 hover:border-[#38bdf8]/40 sm:p-8">
+                <article className="group flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#060709] p-7 transition-all duration-300 hover:border-[#38bdf8]/40 sm:p-8">
                   <div>
                     <div className="flex items-center justify-between gap-4">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#007bff]/35 bg-[#007bff]/10 text-[#38bdf8]">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#007bff]/35 bg-[#007bff]/[0.035] text-[#38bdf8]">
                         <Building2 className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <span className="font-mono text-xs tracking-widest text-white/35">
@@ -158,7 +159,7 @@ export function AboutSection() {
                     {agency.highlights.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-white/[0.08] bg-[#05070a] px-3 py-1 font-mono text-[11px] text-[#949ba5]"
+                        className="rounded-full border border-white/[0.08] bg-[#000000] px-3 py-1 font-mono text-[11px] text-[#949ba5]"
                       >
                         {item}
                       </span>
@@ -170,33 +171,35 @@ export function AboutSection() {
           </div>
         </div>
 
-        {/* Core Expertise Grid */}
-        <div className="mt-24 border-t border-white/[0.06] pt-20">
-          <SectionHeading
-            eyebrow="CORE EXPERTISE"
-            title="Five disciplines working in sync."
-          />
+        {/* Core Expertise Grid (shown on dedicated /about page) */}
+        {!compact ? (
+          <div className="mt-24 border-t border-white/[0.06] pt-20">
+            <SectionHeading
+              eyebrow="CORE EXPERTISE"
+              title="Five disciplines working in sync."
+            />
 
-          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {coreExpertise.map((item, index) => (
-              <Reveal key={item.title} delay={0.05 * index}>
-                <div className="flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0b1017] p-6 transition-colors hover:border-[#007bff]/45">
-                  <div>
-                    <span className="font-mono text-xs text-[#38bdf8]">
-                      0{index + 1}
-                    </span>
-                    <h3 className="mt-4 font-display text-lg font-bold text-white">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#949ba5]">
-                      {item.description}
-                    </p>
+            <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {coreExpertise.map((item, index) => (
+                <Reveal key={item.title} delay={0.05 * index}>
+                  <div className="flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#060709] p-6 transition-colors hover:border-[#007bff]/45">
+                    <div>
+                      <span className="font-mono text-xs text-[#38bdf8]">
+                        0{index + 1}
+                      </span>
+                      <h3 className="mt-4 font-display text-lg font-bold text-white">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#949ba5]">
+                        {item.description}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </section>
   );

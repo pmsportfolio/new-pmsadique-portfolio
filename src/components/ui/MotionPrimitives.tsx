@@ -55,7 +55,7 @@ export function SectionHeading({
 
   return (
     <Reveal className={`flex max-w-2xl flex-col gap-4 ${alignment}`}>
-      <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-[#0b1017]/90 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.22em] text-[#949ba5] uppercase">
+      <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-[#060709]/90 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.22em] text-[#949ba5] uppercase">
         <span
           className="h-1.5 w-1.5 rounded-full bg-[#007bff]"
           aria-hidden="true"

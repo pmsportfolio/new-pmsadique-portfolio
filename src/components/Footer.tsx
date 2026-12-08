@@ -12,7 +12,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-white/[0.08] bg-[#05070a] py-14 sm:py-16">
+    <footer className="border-t border-white/[0.08] bg-black py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-start">
           {/* Brand Summary */}
@@ -85,7 +85,7 @@ export function Footer() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0b1017] px-4 py-2 font-mono text-xs text-[#949ba5] transition-colors hover:border-[#007bff]/50 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#060709] px-4 py-2 font-mono text-xs text-[#949ba5] transition-colors hover:border-[#007bff]/50 hover:text-white"
           >
             <span>Back to top</span>
             <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

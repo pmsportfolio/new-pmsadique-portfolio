@@ -16,7 +16,7 @@ export default function PortfolioPage() {
   return (
     <div className="pt-14 sm:pt-16">
       <PortfolioSection />
-      <section className="border-t border-white/[0.06] bg-[#05070a] py-20">
+      <section className="border-t border-white/[0.06] bg-[#000000] py-20">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8 lg:px-10">
           <div>
             <p className="font-mono text-xs tracking-[0.22em] text-[#38bdf8] uppercase">
