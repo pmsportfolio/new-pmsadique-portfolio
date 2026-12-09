@@ -204,10 +204,10 @@ export function PortfolioSection({
         {showViewAllLink ? (
           <Reveal className="mt-14 flex justify-center">
             <Link
-              href="/portfolio"
+              href="/#works"
               className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#060709] px-6 py-3 text-sm font-semibold text-white transition-all hover:border-[#38bdf8]/50 hover:bg-[#0b0d12]"
             >
-              <span>View Full Portfolio Archive</span>
+              <span>Explore All Selected Works</span>
               <ArrowUpRight
                 className="h-4 w-4 text-[#007bff] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"

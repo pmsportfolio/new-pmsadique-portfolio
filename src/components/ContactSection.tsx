@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   Check,
   CheckCircle2,
@@ -136,8 +137,9 @@ export function ContactSection() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div id="contact-heading">
           <SectionHeading
-            eyebrow="LET'S TALK"
-            title="Have a project or brand idea in mind?"
+            as="h1"
+            eyebrow="CONTACT · LET'S TALK"
+            title="Contact Muhammed Sadique — Freelance SEO Expert in Malappuram"
             description="Send a message with your goals or start a quick conversation directly on WhatsApp."
           />
         </div>
@@ -157,9 +159,9 @@ export function ContactSection() {
                     aria-hidden="true"
                   />
                 </div>
-                <h3 className="mt-4 font-display text-2xl font-bold text-white">
+                <h2 className="mt-4 font-display text-2xl font-bold text-white">
                   Chat on WhatsApp
-                </h3>
+                </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#949ba5]">
                   Prefer instant messaging? Start a direct conversation to
                   discuss timelines, creative direction, or website scope.
@@ -261,9 +263,9 @@ export function ContactSection() {
                       <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="font-display text-2xl font-bold text-white">
+                      <h2 className="font-display text-2xl font-bold text-white">
                         Inquiry Sent Successfully
-                      </h3>
+                      </h2>
                       <p className="mt-2 max-w-lg text-base leading-relaxed text-[#949ba5]">
                         {serverMessage}
                       </p>
@@ -473,7 +475,21 @@ export function ContactSection() {
                       </button>
 
                       <span className="font-mono text-xs text-[#949ba5]">
-                        Direct · No spam, ever.
+                        Explore{" "}
+                        <Link
+                          href="/services"
+                          className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
+                        >
+                          services
+                        </Link>{" "}
+                        or{" "}
+                        <Link
+                          href="/#works"
+                          className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
+                        >
+                          portfolio works
+                        </Link>
+                        .
                       </span>
                     </div>
                   </form>

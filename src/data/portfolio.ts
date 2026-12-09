@@ -55,8 +55,12 @@ export interface AgencyExperience {
 
 export interface BlogPost {
   id: string;
+  slug: string;
   title: string;
+  seoTitle: string;
+  seoDescription: string;
   category: "SEO" | "Digital Marketing" | "Web Development" | "Design";
+  datePublished: string;
   readTime: string;
   summary: string;
   sections: { heading: string; body: string }[];
@@ -572,8 +576,13 @@ export function getWhatsAppUrl(customMessage?: string): string {
 export const blogPosts: BlogPost[] = [
   {
     id: "local-seo-kerala-businesses",
+    slug: "technical-local-seo-kerala-businesses",
     title: "Technical & Local SEO Essentials for Growing Brands in Kerala",
+    seoTitle: "Technical & Local SEO Guide for Kerala | Muhammed Sadique",
+    seoDescription:
+      "Learn how clean heading structure, fast Core Web Vitals, and local SEO signals help businesses in Malappuram and Kerala grow organic search traffic.",
     category: "SEO",
+    datePublished: "2026-11-18",
     readTime: "4 min read",
     summary:
       "How clean heading hierarchy, fast Core Web Vitals, and local search intent help businesses across Malappuram and Kerala build lasting organic visibility.",
@@ -595,8 +604,13 @@ export const blogPosts: BlogPost[] = [
   },
   {
     id: "meta-ads-creative-hooks",
+    slug: "creative-direction-meta-ads-performance",
     title: "Why Creative Direction Matters More Than Micro-Targeting in Meta Ads",
+    seoTitle: "Meta Ads Creative Strategy Guide | Muhammed Sadique",
+    seoDescription:
+      "Discover why strong visual hierarchy, scroll-stopping hooks, and structured creative testing outperform narrow audience targeting in Meta Ads.",
     category: "Digital Marketing",
+    datePublished: "2026-11-26",
     readTime: "5 min read",
     summary:
       "Breaking down how thumb-stopping visual hierarchy, clear messaging, and rapid creative testing drive better ad performance.",
@@ -614,8 +628,13 @@ export const blogPosts: BlogPost[] = [
   },
   {
     id: "nextjs-design-meets-seo",
+    slug: "nextjs-dark-portfolio-seo-architecture",
     title: "Building High-Contrast Dark Portfolios with Next.js & Strong SEO",
+    seoTitle: "Next.js Dark Portfolio & SEO Guide | Muhammed Sadique",
+    seoDescription:
+      "Learn how to pair dark editorial Next.js design and motion with fast rendering, canonical URLs, Open Graph previews, and JSON-LD structured data.",
     category: "Web Development",
+    datePublished: "2026-12-02",
     readTime: "4 min read",
     summary:
       "Balancing rich Framer Motion interactions and dark minimalism with fast static generation, Open Graph previews, and clean semantic markup.",
@@ -633,8 +652,13 @@ export const blogPosts: BlogPost[] = [
   },
   {
     id: "brand-consistency-social-grids",
+    slug: "cohesive-social-media-brand-design",
     title: "Designing Cohesive Social Media Grids That Build Instant Brand Trust",
+    seoTitle: "Social Media Brand Design Rules | Muhammed Sadique",
+    seoDescription:
+      "Practical typography, grid spacing, and color-restraint rules for designing cohesive Instagram carousels and brand visuals that build trust.",
     category: "Design",
+    datePublished: "2026-12-06",
     readTime: "3 min read",
     summary:
       "Practical rules for typography pairing, spacing, and color restraint across Instagram carousels and brand identity systems.",

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { HeroSection } from "@/components/HeroSection";
@@ -5,20 +6,103 @@ import { AboutSection } from "@/components/AboutSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { PortfolioSection } from "@/components/PortfolioSection";
 import { ProcessSection } from "@/components/ProcessSection";
-import { getWhatsAppUrl } from "@/data/portfolio";
+import { getWhatsAppUrl, siteConfig } from "@/data/portfolio";
+
+const HOME_TITLE = "Best Freelance Digital Marketer & SEO Expert Malappuram";
+const HOME_DESCRIPTION =
+  "Portfolio of Muhammed Sadique, best freelance digital marketer and SEO expert in Malappuram, Kerala, offering SEO, Meta Ads, web design, and branding.";
+
+export const metadata: Metadata = {
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  alternates: {
+    canonical: siteConfig.siteUrl,
+  },
+  openGraph: {
+    type: "website",
+    url: siteConfig.siteUrl,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Muhammed Sadique — Digital Marketer, SEO Expert & Web Developer in Malappuram, Kerala",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: ["/opengraph-image"],
+  },
+};
 
 export default function HomePage() {
   const whatsappUrl = getWhatsAppUrl();
 
+  const homeJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: siteConfig.fullName,
+      alternateName: siteConfig.brandName,
+      url: siteConfig.siteUrl,
+      jobTitle: "Freelance Digital Marketer, SEO Expert & Web Developer",
+      description: HOME_DESCRIPTION,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Manjeri, Malappuram",
+        addressRegion: "Kerala",
+        addressCountry: "IN",
+      },
+      worksFor: [
+        { "@type": "Organization", name: "gab.ads" },
+        { "@type": "Organization", name: "RETRO CREATIVE" },
+      ],
+      sameAs: siteConfig.socialLinks.map((link) => link.href),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      name: "Muhammed Sadique — Digital Marketing, SEO & Web Development",
+      url: siteConfig.siteUrl,
+      image: `${siteConfig.siteUrl}/opengraph-image`,
+      description: HOME_DESCRIPTION,
+      email: siteConfig.contact.email,
+      areaServed: [
+        { "@type": "City", name: "Manjeri" },
+        { "@type": "AdministrativeArea", name: "Malappuram" },
+        { "@type": "State", name: "Kerala" },
+      ],
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Manjeri, Malappuram",
+        addressRegion: "Kerala",
+        addressCountry: "IN",
+      },
+      provider: {
+        "@type": "Person",
+        name: siteConfig.fullName,
+      },
+    },
+  ];
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       <HeroSection />
       <AboutSection compact />
       <SkillsSection />
       <PortfolioSection />
       <ProcessSection />
 
-      {/* Focused Home CTA Band linking to dedicated Service & Contact pages */}
+      {/* Focused Home CTA Band with clean internal links across all 4 routes */}
       <section
         aria-label="Services and Contact Call to Action"
         className="border-t border-white/[0.06] bg-[#000000] py-20 sm:py-24"
@@ -33,8 +117,28 @@ export default function HomePage() {
                 Need branding, SEO, Meta Ads, or a modern Next.js website?
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#949ba5] sm:text-base">
-                Explore full service details or start a direct conversation for
-                your project.
+                Explore full{" "}
+                <Link
+                  href="/services"
+                  className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
+                >
+                  digital marketing and SEO services
+                </Link>
+                , read insights on the{" "}
+                <Link
+                  href="/blog"
+                  className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
+                >
+                  SEO &amp; marketing blog
+                </Link>
+                , or{" "}
+                <Link
+                  href="/contact"
+                  className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
+                >
+                  contact Muhammed Sadique
+                </Link>{" "}
+                directly.
               </p>
             </div>
 

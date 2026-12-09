@@ -75,7 +75,7 @@ export function AboutSection({ compact = false }: { compact?: boolean }) {
                 <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#000000]">
                   <Image
                     src={siteConfig.heroImage}
-                    alt={siteConfig.heroImageAlt}
+                    alt="Muhammed Sadique — Freelance digital marketer and SEO expert in Malappuram, Kerala"
                     fill
                     loading="eager"
                     sizes="80px"

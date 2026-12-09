@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, Clock, X } from "lucide-react";
-import { blogPosts, type BlogPost } from "@/data/portfolio";
+import { ArrowRight, BookOpen, Calendar, Clock } from "lucide-react";
+import { blogPosts } from "@/data/portfolio";
 import { Reveal, SectionHeading } from "@/components/ui/MotionPrimitives";
 
 const blogCategories = [
@@ -19,23 +19,11 @@ type BlogFilter = (typeof blogCategories)[number];
 
 export function BlogSection() {
   const [selectedCategory, setSelectedCategory] = useState<BlogFilter>("All");
-  const [activePost, setActivePost] = useState<BlogPost | null>(null);
 
   const filteredPosts =
     selectedCategory === "All"
       ? blogPosts
       : blogPosts.filter((post) => post.category === selectedCategory);
-
-  useEffect(() => {
-    if (!activePost) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setActivePost(null);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activePost]);
 
   return (
     <section
@@ -49,9 +37,10 @@ export function BlogSection() {
           className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end"
         >
           <SectionHeading
+            as="h1"
             eyebrow="BLOG & INSIGHTS"
-            title="Notes on SEO, creative strategy & modern web."
-            description="Practical playbooks and thoughts across search optimization, Meta Ads creative testing, and Next.js engineering."
+            title="Digital Marketing & SEO Insights Blog"
+            description="Practical playbooks and notes on technical SEO, local search in Kerala, Meta Ads creative testing, and Next.js engineering by Muhammed Sadique."
           />
 
           <Reveal delay={0.08}>
@@ -114,15 +103,23 @@ export function BlogSection() {
                     <span className="rounded-full border border-[#007bff]/35 bg-[#007bff]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#38bdf8]">
                       {post.category}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#949ba5]">
-                      <Clock className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
-                      {post.readTime}
-                    </span>
+                    <div className="flex items-center gap-4 font-mono text-xs text-[#949ba5]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
+                        <time dateTime={post.datePublished}>{post.datePublished}</time>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
+                        {post.readTime}
+                      </span>
+                    </div>
                   </div>
 
-                  <h3 className="mt-5 font-display text-xl font-bold leading-snug text-white transition-colors group-hover:text-[#38bdf8] sm:text-2xl">
-                    {post.title}
-                  </h3>
+                  <h2 className="mt-5 font-display text-xl font-bold leading-snug text-white transition-colors group-hover:text-[#38bdf8] sm:text-2xl">
+                    <Link href={`/blog/${post.slug}`} className="focus:outline-none">
+                      {post.title}
+                    </Link>
+                  </h2>
 
                   <p className="mt-3 text-sm leading-relaxed text-[#949ba5] sm:text-base">
                     {post.summary}
@@ -130,14 +127,14 @@ export function BlogSection() {
                 </div>
 
                 <div className="mt-8 flex items-center justify-between border-t border-white/[0.06] pt-5">
-                  <button
-                    type="button"
-                    onClick={() => setActivePost(post)}
+                  <Link
+                    href={`/blog/${post.slug}`}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#38bdf8]"
                   >
                     <BookOpen className="h-4 w-4 text-[#007bff]" aria-hidden="true" />
-                    <span>Read Article</span>
-                  </button>
+                    <span>Read Full Article</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
 
                   {post.isDraftPlaceholder ? (
                     <span className="font-mono text-[11px] text-white/35">
@@ -149,92 +146,34 @@ export function BlogSection() {
             ))}
           </AnimatePresence>
         </motion.div>
-      </div>
 
-      {/* Article Reader Modal */}
-      <AnimatePresence>
-        {activePost ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActivePost(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-          >
-            <motion.article
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="blog-modal-title"
-              initial={{ opacity: 0, scale: 0.96, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, y: 10 }}
-              transition={{ duration: 0.25 }}
-              onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#060709] p-6 shadow-2xl sm:p-9"
+        {/* Internal links strip */}
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#060709] px-6 py-5 text-sm text-[#949ba5]">
+          <p>
+            Looking for hands-on help? View{" "}
+            <Link
+              href="/services"
+              className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
             >
-              <button
-                type="button"
-                onClick={() => setActivePost(null)}
-                aria-label="Close article"
-                className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#000000] text-white transition-colors hover:border-[#007bff] hover:bg-[#007bff]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <div className="flex flex-wrap items-center gap-3 pr-12">
-                <span className="rounded-full bg-[#007bff]/15 px-3 py-1 font-mono text-xs font-medium text-[#38bdf8]">
-                  {activePost.category}
-                </span>
-                <span className="font-mono text-xs text-[#949ba5]">
-                  {activePost.readTime}
-                </span>
-              </div>
-
-              <h2
-                id="blog-modal-title"
-                className="mt-4 font-display text-2xl font-bold text-white sm:text-3xl"
-              >
-                {activePost.title}
-              </h2>
-
-              <p className="mt-3 text-base leading-relaxed text-[#949ba5]">
-                {activePost.summary}
-              </p>
-
-              <div className="mt-7 space-y-6 border-t border-white/[0.08] pt-6">
-                {activePost.sections.map((sec) => (
-                  <div key={sec.heading}>
-                    <h3 className="font-display text-lg font-bold text-white">
-                      {sec.heading}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#949ba5] sm:text-base">
-                      {sec.body}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-6">
-                <Link
-                  href="/contact"
-                  onClick={() => setActivePost(null)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#007bff] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a88ff]"
-                >
-                  <span>Discuss Your Project</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setActivePost(null)}
-                  className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-[#949ba5] transition-colors hover:text-white"
-                >
-                  Close
-                </button>
-              </div>
-            </motion.article>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+              SEO &amp; digital marketing services
+            </Link>{" "}
+            or{" "}
+            <Link
+              href="/#works"
+              className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
+            >
+              selected portfolio projects
+            </Link>
+            .
+          </p>
+          <Link
+            href="/contact"
+            className="font-semibold text-[#38bdf8] hover:underline"
+          >
+            Contact Muhammed Sadique →
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

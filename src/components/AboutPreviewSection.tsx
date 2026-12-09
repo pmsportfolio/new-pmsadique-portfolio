@@ -87,7 +87,7 @@ export function AboutPreviewSection() {
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
-                  href="/about"
+                  href="/#about"
                   className="group inline-flex items-center gap-2.5 rounded-full bg-[#007bff] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_26px_rgba(0,123,255,0.32)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1a88ff] hover:shadow-[0_0_36px_rgba(0,123,255,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff]"
                 >
                   <span>Explore Full Profile</span>

@@ -21,7 +21,11 @@ export function HeroSection() {
     if (prefersReducedMotion) return;
 
     const turnTimer = window.setTimeout(() => setPose("turn"), 2350);
-    const frontTimer = window.setTimeout(() => setPose("front"), 2680);
+    const frontTimer = window.setTimeout(() => {
+      setPose("front");
+      setHiCount((prev) => prev + 1);
+      setShowHi(true);
+    }, 2680);
 
     return () => {
       window.clearTimeout(turnTimer);

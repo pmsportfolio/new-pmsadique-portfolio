@@ -49,42 +49,46 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: `${siteConfig.fullName} — Best Freelance Digital Marketer & SEO Expert in Malappuram, Kerala`,
-    template: `%s | ${siteConfig.brandName}`,
+    default: "Best Freelance Digital Marketer & SEO Expert Malappuram",
+    template: "%s",
   },
   description:
-    "Portfolio of Muhammed Sadique (pmsadique.in) — freelance digital marketer, SEO expert in Malappuram, Kerala, creative designer, and web developer crafting innovative strategies and modern digital solutions.",
+    "Portfolio of Muhammed Sadique, best freelance digital marketer and SEO expert in Malappuram, Kerala, offering SEO, Meta Ads, web design, and branding.",
   keywords: [
     "Muhammed Sadique",
-    "SADiQUE",
     "pmsadique.in",
     "best freelance digital marketer in Malappuram",
     "SEO expert in Malappuram Kerala",
-    "Creative Designer",
-    "Web Developer",
-    "Graphic Design",
-    "Branding",
-    "Motion Graphics",
-    "Next.js Portfolio",
+    "freelance web developer Manjeri",
+    "Meta Ads strategist Kerala",
+    "Creative Designer Malappuram",
   ],
   authors: [{ name: siteConfig.fullName, url: siteConfig.siteUrl }],
   creator: siteConfig.fullName,
-  alternates: {
-    canonical: "/",
-  },
+  publisher: siteConfig.fullName,
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteConfig.siteUrl,
     siteName: siteConfig.brandName,
-    title: `${siteConfig.fullName} | Portfolio & Digital Solutions`,
+    title: "Best Freelance Digital Marketer & SEO Expert Malappuram",
     description:
-      "Recognized as the best freelance digital marketer and SEO expert in Malappuram, Kerala, showcasing innovative strategies, web development, and high-end digital solutions.",
+      "Portfolio of Muhammed Sadique, best freelance digital marketer and SEO expert in Malappuram, Kerala, offering SEO, Meta Ads, web design, and branding.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Muhammed Sadique — Digital Marketer, SEO Expert & Web Developer in Malappuram, Kerala",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.fullName} | ${siteConfig.brandName}`,
-    description: siteConfig.heroDescription,
+    title: "Best Freelance Digital Marketer & SEO Expert Malappuram",
+    description:
+      "Portfolio of Muhammed Sadique, best freelance digital marketer and SEO expert in Malappuram, Kerala, offering SEO, Meta Ads, web design, and branding.",
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
@@ -99,16 +103,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const jsonLd = {
+  const websiteSchema = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: siteConfig.fullName,
-    alternateName: siteConfig.brandName,
+    "@type": "WebSite",
+    name: `${siteConfig.fullName} — ${siteConfig.brandName}`,
     url: siteConfig.siteUrl,
-    jobTitle: siteConfig.roleTitle,
     description:
-      "Freelance digital marketer, SEO expert in Malappuram, Kerala, creative designer, and web developer.",
-    sameAs: siteConfig.socialLinks.map((link) => link.href),
+      "Official portfolio of Muhammed Sadique, freelance digital marketer, SEO expert, creative designer, and web developer in Malappuram, Kerala.",
+    inLanguage: "en-US",
   };
 
   return (
@@ -127,7 +129,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
         <MotionProvider>
           <div className="relative flex min-h-screen flex-col bg-[#000000] text-white">

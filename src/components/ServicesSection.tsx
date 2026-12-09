@@ -22,7 +22,17 @@ const iconMap: Record<ServiceItem["iconName"], typeof Palette> = {
   Share2,
 };
 
-export function ServicesSection() {
+interface ServicesSectionProps {
+  headingAs?: "h1" | "h2";
+  headingTitle?: string;
+  headingDescription?: string;
+}
+
+export function ServicesSection({
+  headingAs = "h2",
+  headingTitle = "Focused capabilities across design, web & growth.",
+  headingDescription = "Six core disciplines tailored to build memorable brand presence and cohesive digital experiences.",
+}: ServicesSectionProps) {
   return (
     <section
       id="services"
@@ -40,16 +50,17 @@ export function ServicesSection() {
           className="flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
           <SectionHeading
+            as={headingAs}
             eyebrow="SERVICES"
-            title="Focused capabilities across design, web & growth."
-            description="Six core disciplines tailored to build memorable brand presence and cohesive digital experiences."
+            title={headingTitle}
+            description={headingDescription}
           />
           <Reveal delay={0.12}>
             <Link
               href="/contact"
               className="group inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#060709] px-5 py-2.5 text-sm font-medium text-white transition-all hover:border-[#007bff]/60 hover:bg-[#0b0d12]"
             >
-              <span>Discuss a scope</span>
+              <span>Request a Service Quote</span>
               <ArrowUpRight
                 className="h-4 w-4 text-[#007bff] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
@@ -80,9 +91,9 @@ export function ServicesSection() {
                       </span>
                     </div>
 
-                    <h3 className="mt-6 font-display text-xl font-bold text-white">
+                    <h2 className="mt-6 font-display text-xl font-bold text-white">
                       {service.title}
-                    </h3>
+                    </h2>
 
                     <p className="mt-3 text-sm leading-relaxed text-[#949ba5] sm:text-[15px]">
                       {service.description}

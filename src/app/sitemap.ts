@@ -1,14 +1,42 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/data/portfolio";
+import { blogPosts, siteConfig } from "@/data/portfolio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/services", "/blog", "/contact", "/about", "/portfolio"];
   const lastModified = new Date();
 
-  return routes.map((route, index) => ({
-    url: `${siteConfig.siteUrl}${route}`,
-    lastModified,
+  const mainRoutes: MetadataRoute.Sitemap = [
+    {
+      url: siteConfig.siteUrl,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${siteConfig.siteUrl}/services`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteConfig.siteUrl}/blog`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${siteConfig.siteUrl}/contact`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+  ];
+
+  const blogRoutes: MetadataRoute.Sitemap = blogPosts.map((post) => ({
+    url: `${siteConfig.siteUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.datePublished),
     changeFrequency: "monthly",
-    priority: index === 0 ? 1 : 0.85,
+    priority: 0.75,
   }));
+
+  return [...mainRoutes, ...blogRoutes];
 }
