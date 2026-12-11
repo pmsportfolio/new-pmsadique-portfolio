@@ -12,7 +12,13 @@ import {
   Send,
   Clock,
 } from "lucide-react";
-import { getWhatsAppUrl, servicesList, siteConfig } from "@/data/portfolio";
+import {
+  servicesList,
+  siteConfig,
+  type ServiceItem,
+} from "@/data/portfolio";
+import type { SiteInfoConfig } from "@/lib/cms-store";
+import { buildWhatsAppUrlFromConfig } from "@/lib/whatsapp";
 import { Reveal, SectionHeading } from "@/components/ui/MotionPrimitives";
 
 interface FormState {
@@ -30,11 +36,28 @@ interface FormErrors {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function ContactSection() {
+export function ContactSection({
+  siteInfo,
+  services = servicesList,
+}: {
+  siteInfo?: SiteInfoConfig;
+  services?: ServiceItem[];
+}) {
+  const emailAddress = siteInfo?.email ?? siteConfig.contact.email;
+  const whatsappDisplay =
+    siteInfo?.whatsappDisplay ?? siteConfig.contact.whatsappDisplay;
+  const location = siteInfo?.location ?? siteConfig.contact.location;
+  const responseTime =
+    siteInfo?.responseTime ?? siteConfig.contact.responseTime;
+  const whatsappNumber =
+    siteInfo?.whatsappNumber ?? siteConfig.contact.whatsappNumber;
+  const whatsappPrefill =
+    siteInfo?.whatsappPrefill ?? siteConfig.contact.whatsappPrefill;
+
   const [form, setForm] = useState<FormState>({
     name: "",
     email: "",
-    service: servicesList[0]?.title ?? "Website Development",
+    service: services[0]?.title ?? "Website Development",
     message: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
@@ -108,7 +131,7 @@ export function ContactSection() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(siteConfig.contact.email);
+      await navigator.clipboard.writeText(emailAddress);
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
@@ -116,8 +139,12 @@ export function ContactSection() {
     }
   };
 
-  const whatsappDirectHref = getWhatsAppUrl();
-  const whatsappWithFormHref = getWhatsAppUrl(
+  const whatsappDirectHref = buildWhatsAppUrlFromConfig({
+    whatsappNumber,
+    whatsappPrefill,
+  });
+  const whatsappWithFormHref = buildWhatsAppUrlFromConfig(
+    { whatsappNumber, whatsappPrefill },
     `Hi Muhammed Sadique, I'm ${form.name || "reaching out"} regarding ${form.service}. ${
       form.message || ""
     }`.trim()
@@ -167,7 +194,7 @@ export function ContactSection() {
                   discuss timelines, creative direction, or website scope.
                 </p>
                 <p className="mt-3 font-mono text-xs text-white/75">
-                  {siteConfig.contact.whatsappDisplay}
+                  {whatsappDisplay}
                 </p>
                 <a
                   href={whatsappDirectHref}
@@ -191,10 +218,10 @@ export function ContactSection() {
                         Email (Editable)
                       </p>
                       <a
-                        href={`mailto:${siteConfig.contact.email}`}
+                        href={`mailto:${emailAddress}`}
                         className="text-sm font-medium text-white transition-colors hover:text-[#38bdf8]"
                       >
-                        {siteConfig.contact.email}
+                        {emailAddress}
                       </a>
                     </div>
                   </div>
@@ -227,7 +254,7 @@ export function ContactSection() {
                       Location
                     </p>
                     <p className="text-sm font-medium text-white">
-                      {siteConfig.contact.location}
+                      {location}
                     </p>
                   </div>
                 </div>
@@ -241,7 +268,7 @@ export function ContactSection() {
                       Response Window
                     </p>
                     <p className="text-sm font-medium text-white">
-                      {siteConfig.contact.responseTime}
+                      {responseTime}
                     </p>
                   </div>
                 </div>
@@ -400,7 +427,7 @@ export function ContactSection() {
                         }
                         className="mt-2 w-full rounded-xl border border-white/10 bg-[#000000] px-4 py-3 text-sm text-white transition-colors focus:border-[#007bff] focus:outline-none"
                       >
-                        {servicesList.map((service) => (
+                        {services.map((service) => (
                           <option key={service.id} value={service.title}>
                             {service.title}
                           </option>

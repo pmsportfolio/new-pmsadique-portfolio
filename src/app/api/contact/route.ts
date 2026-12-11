@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { appendContactMessage } from "@/lib/cms-store";
 
 interface ContactPayload {
   name?: string;
@@ -37,17 +38,19 @@ export async function POST(request: Request) {
       );
     }
 
-    // Hook point for Resend / Nodemailer / CRM webhook in production.
+    const saved = await appendContactMessage({ name, email, service, message });
+
     return NextResponse.json(
       {
         ok: true,
         message:
           "Thank you for reaching out. Your inquiry has been received and Muhammed Sadique will respond shortly.",
         submission: {
-          name,
-          email,
-          service,
-          receivedAt: new Date().toISOString(),
+          id: saved.id,
+          name: saved.name,
+          email: saved.email,
+          service: saved.service,
+          receivedAt: saved.createdAt,
         },
       },
       { status: 200 }

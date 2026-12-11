@@ -16,10 +16,12 @@ import { Reveal } from "@/components/ui/MotionPrimitives";
 
 interface PortfolioSectionProps {
   showViewAllLink?: boolean;
+  boards?: PortfolioBoard[];
 }
 
 export function PortfolioSection({
   showViewAllLink = false,
+  boards = portfolioBoards,
 }: PortfolioSectionProps) {
   const [selectedFilter, setSelectedFilter] = useState<BoardFilter>(
     "Social Media Creatives"
@@ -29,7 +31,7 @@ export function PortfolioSection({
     boardTitle: string;
   } | null>(null);
 
-  const visibleBoards: PortfolioBoard[] = portfolioBoards.filter(
+  const visibleBoards: PortfolioBoard[] = boards.filter(
     (board) => board.id === selectedFilter
   );
 

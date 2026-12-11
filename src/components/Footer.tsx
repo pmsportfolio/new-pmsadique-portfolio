@@ -3,9 +3,15 @@
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { navLinks, siteConfig } from "@/data/portfolio";
+import type { SiteInfoConfig } from "@/lib/cms-store";
 
-export function Footer() {
+export function Footer({ siteInfo }: { siteInfo?: SiteInfoConfig }) {
   const currentYear = new Date().getFullYear();
+  const brand = siteInfo?.brandName ?? siteConfig.brandName;
+  const tagline = siteInfo?.tagline ?? siteConfig.tagline;
+  const domain = siteInfo?.domain ?? siteConfig.domain;
+  const fullName = siteInfo?.fullName ?? siteConfig.fullName;
+  const socials = siteInfo?.socialLinks ?? siteConfig.socialLinks;
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -21,15 +27,13 @@ export function Footer() {
               href="/"
               className="inline-flex items-center font-display text-2xl font-extrabold tracking-tight text-white"
             >
-              <span>SADiQUE</span>
+              <span>{brand.replace(/\.$/, "")}</span>
               <span className="text-[#007bff]">.</span>
             </Link>
             <p className="mt-3 text-base font-medium text-[#949ba5]">
-              {siteConfig.tagline}
+              {tagline}
             </p>
-            <p className="mt-2 font-mono text-xs text-white/40">
-              {siteConfig.domain}
-            </p>
+            <p className="mt-2 font-mono text-xs text-white/40">{domain}</p>
           </div>
 
           {/* Navigation Links */}
@@ -51,13 +55,13 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Social Links (Editable in src/data/portfolio.ts) */}
+          {/* Social Links */}
           <div className="md:col-span-4">
             <h3 className="font-mono text-xs font-medium tracking-[0.2em] text-white/50 uppercase">
               Connect
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-2.5">
-              {siteConfig.socialLinks.map((social) => (
+              {socials.map((social) => (
                 <li key={social.label}>
                   <a
                     href={social.href}
@@ -79,7 +83,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/[0.06] pt-8 sm:flex-row sm:items-center">
           <p className="text-xs text-[#949ba5]">
-            &copy; {currentYear} {siteConfig.fullName}. All rights reserved.
+            &copy; {currentYear} {fullName}. All rights reserved.
           </p>
 
           <button

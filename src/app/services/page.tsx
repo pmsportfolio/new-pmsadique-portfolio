@@ -4,7 +4,10 @@ import { ArrowUpRight } from "lucide-react";
 import { ServicesSection } from "@/components/ServicesSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { ProcessSection } from "@/components/ProcessSection";
-import { servicesList, siteConfig } from "@/data/portfolio";
+import { siteConfig } from "@/data/portfolio";
+import { getCmsState } from "@/lib/cms-store";
+
+export const dynamic = "force-dynamic";
 
 const SERVICES_TITLE =
   "Digital Marketing, SEO & Web Services | Malappuram, Kerala";
@@ -39,13 +42,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const cms = await getCmsState();
+
   const servicesJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Digital Marketing, SEO & Web Development Services in Malappuram, Kerala",
-    url: `${siteConfig.siteUrl}/services`,
-    itemListElement: servicesList.map((service, index) => ({
+    url: `${cms.siteInfo.siteUrl}/services`,
+    itemListElement: cms.services.map((service, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
@@ -55,8 +60,8 @@ export default function ServicesPage() {
         areaServed: "Malappuram, Kerala",
         provider: {
           "@type": "Person",
-          name: siteConfig.fullName,
-          url: siteConfig.siteUrl,
+          name: cms.siteInfo.fullName,
+          url: cms.siteInfo.siteUrl,
         },
       },
     })),
@@ -69,11 +74,12 @@ export default function ServicesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }}
       />
       <ServicesSection
+        services={cms.services}
         headingAs="h1"
         headingTitle="Digital Marketing, SEO & Web Development Services in Malappuram, Kerala"
         headingDescription="End-to-end SEO optimization, social media marketing, Meta Ads performance campaigns, custom Next.js and WordPress development, and graphic/motion design."
       />
-      <SkillsSection />
+      <SkillsSection skills={cms.skillsAndTools} />
       <ProcessSection />
 
       {/* Internal Navigation Strip */}
@@ -89,7 +95,7 @@ export default function ServicesPage() {
                 href="/#about"
                 className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
               >
-                about Muhammed Sadique
+                about {cms.siteInfo.fullName}
               </Link>
               , view{" "}
               <Link

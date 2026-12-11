@@ -37,6 +37,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# runtime cms data (contains contact form inquiries)
+/data/
+/public/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

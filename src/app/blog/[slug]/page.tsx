@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Calendar, Clock } from "lucide-react";
-import { blogPosts, siteConfig } from "@/data/portfolio";
+import { getCmsState } from "@/lib/cms-store";
+import { RichBlogContent, RichInlineText } from "@/components/RichBlogContent";
+
+export const dynamic = "force-dynamic";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  return blogPosts.map((post) => ({
-    slug: post.slug,
-  }));
 }
 
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = blogPosts.find((item) => item.slug === slug);
+  const cms = await getCmsState();
+  const post = cms.blogPosts.find(
+    (item) => item.slug === slug && item.status === "published"
+  );
 
   if (!post) {
     return {
@@ -26,53 +27,65 @@ export async function generateMetadata({
     };
   }
 
-  const canonicalUrl = `${siteConfig.siteUrl}/blog/${post.slug}`;
+  const canonicalUrl = `${cms.siteInfo.siteUrl}/blog/${post.slug}`;
+  const ogImage = post.coverImage || "/opengraph-image";
 
   return {
-    title: post.seoTitle,
-    description: post.seoDescription,
+    title: post.seoTitle || post.title,
+    description: post.seoDescription || post.summary,
+    keywords: post.focusKeyword ? [post.focusKeyword] : undefined,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
       type: "article",
       url: canonicalUrl,
-      title: post.seoTitle,
-      description: post.seoDescription,
+      title: post.seoTitle || post.title,
+      description: post.seoDescription || post.summary,
       publishedTime: post.datePublished,
-      authors: [siteConfig.fullName],
+      authors: [cms.siteInfo.fullName],
       images: [
         {
-          url: "/opengraph-image",
+          url: ogImage,
           width: 1200,
           height: 630,
-          alt: post.title,
+          alt: post.coverImageAlt || post.title,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.seoTitle,
-      description: post.seoDescription,
-      images: ["/opengraph-image"],
+      title: post.seoTitle || post.title,
+      description: post.seoDescription || post.summary,
+      images: [ogImage],
     },
   };
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = blogPosts.find((item) => item.slug === slug);
+  const cms = await getCmsState();
+  const post = cms.blogPosts.find(
+    (item) => item.slug === slug && item.status === "published"
+  );
 
   if (!post) {
     notFound();
   }
 
-  const canonicalUrl = `${siteConfig.siteUrl}/blog/${post.slug}`;
+  const canonicalUrl = `${cms.siteInfo.siteUrl}/blog/${post.slug}`;
+  const imageUrl = post.coverImage
+    ? post.coverImage.startsWith("http")
+      ? post.coverImage
+      : `${cms.siteInfo.siteUrl}${post.coverImage}`
+    : `${cms.siteInfo.siteUrl}/opengraph-image`;
+
   const blogPostingJsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    description: post.seoDescription,
+    description: post.seoDescription || post.summary,
+    keywords: post.focusKeyword || post.category,
     datePublished: post.datePublished,
     dateModified: post.datePublished,
     url: canonicalUrl,
@@ -80,16 +93,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       "@type": "WebPage",
       "@id": canonicalUrl,
     },
-    image: `${siteConfig.siteUrl}/opengraph-image`,
+    image: imageUrl,
     author: {
       "@type": "Person",
-      name: siteConfig.fullName,
-      url: siteConfig.siteUrl,
+      name: cms.siteInfo.fullName,
+      url: cms.siteInfo.siteUrl,
     },
     publisher: {
       "@type": "Person",
-      name: siteConfig.fullName,
-      url: siteConfig.siteUrl,
+      name: cms.siteInfo.fullName,
+      url: cms.siteInfo.siteUrl,
     },
   };
 
@@ -105,7 +118,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           href="/blog"
           className="inline-flex items-center gap-2 font-mono text-xs text-[#949ba5] transition-colors hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
+          <ArrowLeft
+            className="h-3.5 w-3.5 text-[#007bff]"
+            aria-hidden="true"
+          />
           <span>Back to all SEO &amp; Marketing articles</span>
         </Link>
 
@@ -115,11 +131,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               {post.category}
             </span>
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#949ba5]">
-              <Calendar className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
+              <Calendar
+                className="h-3.5 w-3.5 text-[#007bff]"
+                aria-hidden="true"
+              />
               <time dateTime={post.datePublished}>{post.datePublished}</time>
             </span>
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#949ba5]">
-              <Clock className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
+              <Clock
+                className="h-3.5 w-3.5 text-[#007bff]"
+                aria-hidden="true"
+              />
               {post.readTime}
             </span>
           </div>
@@ -129,7 +151,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </h1>
 
           <p className="mt-4 text-base leading-relaxed text-[#949ba5] sm:text-lg">
-            {post.summary}
+            <RichInlineText text={post.summary} keyPrefix="post-summary" />
           </p>
 
           <p className="mt-4 font-mono text-xs text-[#949ba5]">
@@ -138,24 +160,29 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               href="/#about"
               className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
             >
-              {siteConfig.fullName}
+              {cms.siteInfo.fullName}
             </Link>{" "}
             · Manjeri, Malappuram, Kerala
           </p>
         </header>
 
-        <div className="mt-10 space-y-8">
-          {post.sections.map((section) => (
-            <section key={section.heading}>
-              <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
-                {section.heading}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#949ba5] sm:leading-8">
-                {section.body}
-              </p>
-            </section>
-          ))}
-        </div>
+        {post.coverImage ? (
+          <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060709]">
+            <Image
+              src={post.coverImage}
+              alt={post.coverImageAlt || post.title}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
+
+        <RichBlogContent
+          markdown={post.contentMarkdown}
+          fallbackSections={post.sections}
+        />
 
         <footer className="mt-14 rounded-3xl border border-white/[0.08] bg-[#060709] p-7 sm:p-8">
           <h3 className="font-display text-xl font-bold text-white">
@@ -183,7 +210,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               href="/contact"
               className="inline-flex items-center gap-2 rounded-full bg-[#007bff] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a88ff]"
             >
-              <span>Contact Muhammed Sadique</span>
+              <span>Contact {cms.siteInfo.fullName}</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link

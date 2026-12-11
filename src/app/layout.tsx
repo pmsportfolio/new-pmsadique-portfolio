@@ -7,9 +7,9 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/data/portfolio";
+import { getCmsState } from "@/lib/cms-store";
 import { MotionProvider } from "@/components/ui/MotionPrimitives";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { SiteChrome } from "@/components/SiteChrome";
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -102,7 +102,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const cms = await getCmsState();
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -132,13 +133,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
         <MotionProvider>
-          <div className="relative flex min-h-screen flex-col bg-[#000000] text-white">
-            <Navbar />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-          </div>
+          <SiteChrome siteInfo={cms.siteInfo}>{children}</SiteChrome>
         </MotionProvider>
       </body>
     </html>

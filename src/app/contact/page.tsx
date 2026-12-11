@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/ContactSection";
 import { siteConfig } from "@/data/portfolio";
+import { getCmsState } from "@/lib/cms-store";
+
+export const dynamic = "force-dynamic";
 
 const CONTACT_TITLE =
   "Contact Muhammed Sadique | SEO Expert Malappuram, Kerala";
@@ -35,17 +38,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const cms = await getCmsState();
+
   const contactJsonLd = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
     name: CONTACT_TITLE,
     description: CONTACT_DESCRIPTION,
-    url: `${siteConfig.siteUrl}/contact`,
+    url: `${cms.siteInfo.siteUrl}/contact`,
     mainEntity: {
       "@type": "Person",
-      name: siteConfig.fullName,
-      email: siteConfig.contact.email,
+      name: cms.siteInfo.fullName,
+      email: cms.siteInfo.email,
       jobTitle: "Freelance Digital Marketer, SEO Expert & Web Developer",
       address: {
         "@type": "PostalAddress",
@@ -56,7 +61,7 @@ export default function ContactPage() {
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: siteConfig.contact.email,
+        email: cms.siteInfo.email,
         availableLanguage: ["English", "Malayalam"],
       },
     },
@@ -68,7 +73,7 @@ export default function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
       />
-      <ContactSection />
+      <ContactSection siteInfo={cms.siteInfo} services={cms.services} />
     </>
   );
 }

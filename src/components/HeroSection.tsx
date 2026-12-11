@@ -6,10 +6,23 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { siteConfig } from "@/data/portfolio";
+import type { SiteInfoConfig } from "@/lib/cms-store";
 
 type BoyPose = "walk" | "turn" | "front";
 
-export function HeroSection() {
+export function HeroSection({ siteInfo }: { siteInfo?: SiteInfoConfig }) {
+  const badgeTop = siteInfo?.heroBadgeTop ?? siteConfig.heroBadgeTop;
+  const domain = siteInfo?.domain ?? siteConfig.domain;
+  const displayTitle = siteInfo?.heroDisplayTitle ?? siteConfig.heroDisplayTitle;
+  const seoPrefix =
+    siteInfo?.heroSeoPrefix ??
+    "Welcome to my creative space. Recognized as the";
+  const seoHighlight =
+    siteInfo?.heroSeoHighlight ??
+    "best freelance digital marketer and SEO expert in Malappuram, Kerala";
+  const seoSuffix =
+    siteInfo?.heroSeoSuffix ??
+    ", showcasing innovative strategies, web development, and high-end digital solutions.";
   const prefersReducedMotion = useReducedMotion();
   const [playKey, setPlayKey] = useState(0);
   const [pose, setPose] = useState<BoyPose>("walk");
@@ -64,11 +77,11 @@ export function HeroSection() {
             <div className="inline-flex items-center gap-2.5">
               <span className="h-2 w-2 rounded-full bg-[#007bff]" />
               <span className="font-mono text-xs font-semibold tracking-[0.26em] text-white uppercase">
-                {siteConfig.heroBadgeTop}
+                {badgeTop}
               </span>
             </div>
             <span className="font-mono text-[11px] tracking-[0.2em] text-[#949ba5] uppercase">
-              {siteConfig.domain}
+              {domain}
             </span>
           </div>
 
@@ -107,12 +120,12 @@ export function HeroSection() {
                 aria-hidden="true"
                 className="font-condensed block whitespace-nowrap pb-2 text-[clamp(2rem,7vw,5.75rem)] leading-[1.12] font-bold tracking-[-0.02em] text-transparent select-none"
               >
-                {siteConfig.heroDisplayTitle}
+                {displayTitle}
               </span>
 
               {/* Masked Display Title (div, NOT h1) in Oswald Bold White */}
               <motion.div
-                aria-label={siteConfig.heroDisplayTitle}
+                aria-label={displayTitle}
                 initial={
                   prefersReducedMotion
                     ? { clipPath: "inset(-10% 0% -15% 0%)" }
@@ -125,7 +138,7 @@ export function HeroSection() {
                 }}
                 className="font-condensed absolute inset-0 whitespace-nowrap pb-2 text-[clamp(2rem,7vw,5.75rem)] leading-[1.12] font-bold tracking-[-0.02em] text-white select-none"
               >
-                {siteConfig.heroDisplayTitle}
+                {displayTitle}
               </motion.div>
 
               {/* Walking & Interactive 3D Character */}
@@ -373,13 +386,9 @@ export function HeroSection() {
         {/* Centered Bottom Editorial Block (no horizontal border line above it): SEO <h1> + Connect CTA */}
         <div className="flex flex-col items-center gap-6 pt-2 text-center">
           <h1 className="mx-auto max-w-3xl text-base leading-relaxed font-normal text-[#949ba5] sm:text-lg sm:leading-8 md:text-[1.1875rem]">
-            Welcome to my creative space. Recognized as the{" "}
-            <span className="font-medium text-[#38bdf8]">
-              best freelance digital marketer and SEO expert in Malappuram,
-              Kerala
-            </span>
-            , showcasing innovative strategies, web development, and high-end
-            digital solutions.
+            {seoPrefix}{" "}
+            <span className="font-medium text-[#38bdf8]">{seoHighlight}</span>
+            {seoSuffix}
           </h1>
 
           <Link

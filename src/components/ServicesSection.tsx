@@ -26,12 +26,14 @@ interface ServicesSectionProps {
   headingAs?: "h1" | "h2";
   headingTitle?: string;
   headingDescription?: string;
+  services?: ServiceItem[];
 }
 
 export function ServicesSection({
   headingAs = "h2",
   headingTitle = "Focused capabilities across design, web & growth.",
   headingDescription = "Six core disciplines tailored to build memorable brand presence and cohesive digital experiences.",
+  services = servicesList,
 }: ServicesSectionProps) {
   return (
     <section
@@ -70,7 +72,7 @@ export function ServicesSection({
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {servicesList.map((service, index) => {
+          {services.map((service, index) => {
             const Icon = iconMap[service.iconName];
             return (
               <Reveal key={service.id} delay={0.05 * index}>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { BlogSection } from "@/components/BlogSection";
-import { blogPosts, siteConfig } from "@/data/portfolio";
+import { siteConfig } from "@/data/portfolio";
+import { getCmsState } from "@/lib/cms-store";
 
-const BLOG_TITLE =
-  "Digital Marketing & SEO Insights Blog | Muhammed Sadique";
+export const dynamic = "force-dynamic";
+
+const BLOG_TITLE = "Digital Marketing & SEO Insights Blog | Muhammed Sadique";
 const BLOG_DESCRIPTION =
   "Explore practical guides on technical SEO, local search in Kerala, Meta Ads creative strategy, Next.js development, and branding by Muhammed Sadique.";
 
@@ -35,27 +37,32 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const cms = await getCmsState();
+  const publishedPosts = cms.blogPosts.filter(
+    (post) => post.status === "published"
+  );
+
   const blogJsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
     name: BLOG_TITLE,
     description: BLOG_DESCRIPTION,
-    url: `${siteConfig.siteUrl}/blog`,
+    url: `${cms.siteInfo.siteUrl}/blog`,
     author: {
       "@type": "Person",
-      name: siteConfig.fullName,
-      url: siteConfig.siteUrl,
+      name: cms.siteInfo.fullName,
+      url: cms.siteInfo.siteUrl,
     },
-    blogPost: blogPosts.map((post) => ({
+    blogPost: publishedPosts.map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
       description: post.summary,
       datePublished: post.datePublished,
-      url: `${siteConfig.siteUrl}/blog/${post.slug}`,
+      url: `${cms.siteInfo.siteUrl}/blog/${post.slug}`,
       author: {
         "@type": "Person",
-        name: siteConfig.fullName,
+        name: cms.siteInfo.fullName,
       },
     })),
   };
@@ -66,7 +73,7 @@ export default function BlogPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
       />
-      <BlogSection />
+      <BlogSection posts={publishedPosts} />
     </>
   );
 }

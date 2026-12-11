@@ -1,6 +1,6 @@
 "use client";
 
-import { skillsAndTools } from "@/data/portfolio";
+import { skillsAndTools, type SkillTool } from "@/data/portfolio";
 import { Reveal, SectionHeading } from "@/components/ui/MotionPrimitives";
 
 const categoryAccent: Record<string, string> = {
@@ -10,7 +10,8 @@ const categoryAccent: Record<string, string> = {
   Growth: "text-cyan-300 border-cyan-400/30 bg-cyan-400/10",
 };
 
-export function SkillsSection() {
+export function SkillsSection({ skills }: { skills?: SkillTool[] }) {
+  const activeSkills = skills ?? skillsAndTools;
   return (
     <section
       id="skills"
@@ -27,8 +28,8 @@ export function SkillsSection() {
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {skillsAndTools.map((tool, index) => (
-            <Reveal key={tool.name} delay={0.04 * index}>
+          {activeSkills.map((tool, index) => (
+            <Reveal key={`${tool.name}-${index}`} delay={0.04 * index}>
               <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#060709] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#007bff]/45 hover:bg-[#0b0d12]">
                 <div>
                   <div className="flex items-center justify-between gap-3">

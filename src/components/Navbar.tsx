@@ -7,7 +7,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { navLinks, siteConfig } from "@/data/portfolio";
 
-export function Navbar() {
+export function Navbar({
+  brandName = siteConfig.brandName,
+  domain = siteConfig.domain,
+}: {
+  brandName?: string;
+  domain?: string;
+}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -48,7 +54,7 @@ export function Navbar() {
           href="/"
           className="group inline-flex items-center font-display text-xl font-extrabold tracking-tight text-white transition-opacity hover:opacity-90 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#007bff] sm:text-2xl"
         >
-          <span>SADiQUE</span>
+          <span>{brandName.replace(/\.$/, "")}</span>
           <span className="text-[#007bff] transition-transform duration-300 group-hover:scale-125">
             .
           </span>
@@ -146,7 +152,7 @@ export function Navbar() {
               })}
             </ul>
             <p className="mt-4 border-t border-white/10 pt-3 text-center font-mono text-xs text-[#949ba5]">
-              {siteConfig.domain}
+              {domain}
             </p>
           </motion.div>
         ) : null}

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, Calendar, Clock } from "lucide-react";
-import { blogPosts } from "@/data/portfolio";
+import { blogPosts as defaultBlogPosts } from "@/data/portfolio";
+import type { CmsBlogPost } from "@/lib/cms-store";
+import { RichInlineText } from "@/components/RichBlogContent";
 import { Reveal, SectionHeading } from "@/components/ui/MotionPrimitives";
 
 const blogCategories = [
@@ -17,13 +20,25 @@ const blogCategories = [
 
 type BlogFilter = (typeof blogCategories)[number];
 
-export function BlogSection() {
+export function BlogSection({ posts }: { posts?: CmsBlogPost[] }) {
   const [selectedCategory, setSelectedCategory] = useState<BlogFilter>("All");
+
+  const activePosts: CmsBlogPost[] = (
+    posts ??
+    defaultBlogPosts.map((p) => ({
+      ...p,
+      status: "published" as const,
+      focusKeyword: p.category,
+      coverImage: "",
+      coverImageAlt: p.title,
+      contentMarkdown: "",
+    }))
+  ).filter((post) => post.status === "published");
 
   const filteredPosts =
     selectedCategory === "All"
-      ? blogPosts
-      : blogPosts.filter((post) => post.category === selectedCategory);
+      ? activePosts
+      : activePosts.filter((post) => post.category === selectedCategory);
 
   return (
     <section
@@ -96,51 +111,73 @@ export function BlogSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
                 transition={{ duration: 0.35, delay: 0.04 * index }}
-                className="group flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#060709] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#007bff]/50 sm:p-8"
+                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-white/[0.08] bg-[#060709] transition-all duration-300 hover:-translate-y-1 hover:border-[#007bff]/50"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="rounded-full border border-[#007bff]/35 bg-[#007bff]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#38bdf8]">
-                      {post.category}
-                    </span>
-                    <div className="flex items-center gap-4 font-mono text-xs text-[#949ba5]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
-                        <time dateTime={post.datePublished}>{post.datePublished}</time>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-[#007bff]" aria-hidden="true" />
-                        {post.readTime}
-                      </span>
+                  {post.coverImage ? (
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/[0.06] bg-[#000000]">
+                      <Image
+                        src={post.coverImage}
+                        alt={post.coverImageAlt || post.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 48vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
                     </div>
+                  ) : null}
+
+                  <div className="p-7 pb-0 sm:p-8 sm:pb-0">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="rounded-full border border-[#007bff]/35 bg-[#007bff]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#38bdf8]">
+                        {post.category}
+                      </span>
+                      <div className="flex items-center gap-4 font-mono text-xs text-[#949ba5]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar
+                            className="h-3.5 w-3.5 text-[#007bff]"
+                            aria-hidden="true"
+                          />
+                          <time dateTime={post.datePublished}>
+                            {post.datePublished}
+                          </time>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock
+                            className="h-3.5 w-3.5 text-[#007bff]"
+                            aria-hidden="true"
+                          />
+                          {post.readTime}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h2 className="mt-5 font-display text-xl font-bold leading-snug text-white transition-colors group-hover:text-[#38bdf8] sm:text-2xl">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className="focus:outline-none"
+                      >
+                        {post.title}
+                      </Link>
+                    </h2>
+
+                    <p className="mt-3 text-sm leading-relaxed text-[#949ba5] sm:text-base">
+                      <RichInlineText text={post.summary} keyPrefix={post.id} />
+                    </p>
                   </div>
-
-                  <h2 className="mt-5 font-display text-xl font-bold leading-snug text-white transition-colors group-hover:text-[#38bdf8] sm:text-2xl">
-                    <Link href={`/blog/${post.slug}`} className="focus:outline-none">
-                      {post.title}
-                    </Link>
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-relaxed text-[#949ba5] sm:text-base">
-                    {post.summary}
-                  </p>
                 </div>
 
-                <div className="mt-8 flex items-center justify-between border-t border-white/[0.06] pt-5">
+                <div className="mt-7 flex items-center justify-between border-t border-white/[0.06] px-7 py-5 sm:px-8">
                   <Link
                     href={`/blog/${post.slug}`}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#38bdf8]"
                   >
-                    <BookOpen className="h-4 w-4 text-[#007bff]" aria-hidden="true" />
+                    <BookOpen
+                      className="h-4 w-4 text-[#007bff]"
+                      aria-hidden="true"
+                    />
                     <span>Read Full Article</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
-
-                  {post.isDraftPlaceholder ? (
-                    <span className="font-mono text-[11px] text-white/35">
-                      Editable Article
-                    </span>
-                  ) : null}
                 </div>
               </motion.article>
             ))}

@@ -7,12 +7,34 @@ import {
   agencyExperience,
   coreExpertise,
   siteConfig,
+  type AgencyExperience,
 } from "@/data/portfolio";
 import { Reveal, SectionHeading } from "@/components/ui/MotionPrimitives";
+import type { SiteInfoConfig } from "@/lib/cms-store";
 
 const pillarIcons = [Lightbulb, Compass, Layers];
 
-export function AboutSection({ compact = false }: { compact?: boolean }) {
+export function AboutSection({
+  compact = false,
+  siteInfo,
+  agencies,
+}: {
+  compact?: boolean;
+  siteInfo?: SiteInfoConfig;
+  agencies?: AgencyExperience[];
+}) {
+  const activeAgencies = agencies ?? agencyExperience;
+  const heading = siteInfo?.aboutHeading ?? aboutContent.heading;
+  const paragraphs = siteInfo?.aboutParagraphs ?? aboutContent.paragraphs;
+  const availability = siteInfo?.availability ?? siteConfig.contact.availability;
+  const location = siteInfo?.location ?? siteConfig.contact.location;
+  const heroImage = siteInfo?.heroImage ?? siteConfig.heroImage;
+  const heroImageAlt =
+    siteInfo?.heroImageAlt ??
+    "Muhammed Sadique — Freelance digital marketer and SEO expert in Malappuram, Kerala";
+  const fullName = siteInfo?.fullName ?? siteConfig.fullName;
+  const roleTitle = siteInfo?.roleTitle ?? siteConfig.roleTitle;
+  const domain = siteInfo?.domain ?? siteConfig.domain;
   return (
     <section
       id="about"
@@ -31,12 +53,12 @@ export function AboutSection({ compact = false }: { compact?: boolean }) {
             <div id="about-heading">
               <SectionHeading
                 eyebrow="FULL PROFILE · ABOUT"
-                title={aboutContent.heading}
+                title={heading}
               />
             </div>
 
             <div className="mt-8 space-y-5 text-base leading-relaxed text-[#949ba5] sm:text-lg sm:leading-8">
-              {aboutContent.paragraphs.map((paragraph, index) => (
+              {paragraphs.map((paragraph, index) => (
                 <Reveal key={index} delay={0.08 * (index + 1)}>
                   <p>{paragraph}</p>
                 </Reveal>
@@ -50,7 +72,7 @@ export function AboutSection({ compact = false }: { compact?: boolean }) {
                     Availability
                   </span>
                   <p className="mt-1.5 text-sm font-medium text-white">
-                    {siteConfig.contact.availability}
+                    {availability}
                   </p>
                 </div>
                 <div>
@@ -62,7 +84,7 @@ export function AboutSection({ compact = false }: { compact?: boolean }) {
                     Location
                   </span>
                   <p className="mt-1.5 text-sm font-medium text-white">
-                    {siteConfig.contact.location}
+                    {location}
                   </p>
                 </div>
               </div>
@@ -74,8 +96,8 @@ export function AboutSection({ compact = false }: { compact?: boolean }) {
               <div className="flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-[#060709] p-5">
                 <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#000000]">
                   <Image
-                    src={siteConfig.heroImage}
-                    alt="Muhammed Sadique — Freelance digital marketer and SEO expert in Malappuram, Kerala"
+                    src={heroImage}
+                    alt={heroImageAlt}
                     fill
                     loading="eager"
                     sizes="80px"
@@ -84,14 +106,14 @@ export function AboutSection({ compact = false }: { compact?: boolean }) {
                 </div>
                 <div>
                   <p className="font-display text-lg font-bold text-white">
-                    {siteConfig.fullName}
+                    {fullName}
                   </p>
                   <p className="mt-1 text-sm text-[#38bdf8]">
-                    {siteConfig.roleTitle}
+                    {roleTitle}
                   </p>
                   <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-[#949ba5]">
                     <Camera className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden="true" />
-                    <span>{siteConfig.domain} · Photo Slot Ready</span>
+                    <span>{domain} · Photo Slot Ready</span>
                   </p>
                 </div>
               </div>
@@ -131,8 +153,8 @@ export function AboutSection({ compact = false }: { compact?: boolean }) {
           />
 
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {agencyExperience.map((agency, index) => (
-              <Reveal key={agency.name} delay={0.08 * index}>
+            {activeAgencies.map((agency, index) => (
+              <Reveal key={`${agency.name}-${index}`} delay={0.08 * index}>
                 <article className="group flex h-full flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#060709] p-7 transition-all duration-300 hover:border-[#38bdf8]/40 sm:p-8">
                   <div>
                     <div className="flex items-center justify-between gap-4">

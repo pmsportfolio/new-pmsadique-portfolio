@@ -1,42 +1,48 @@
 import type { MetadataRoute } from "next";
-import { blogPosts, siteConfig } from "@/data/portfolio";
+import { getCmsState } from "@/lib/cms-store";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const cms = await getCmsState();
+  const baseUrl = cms.siteInfo.siteUrl.replace(/\/$/, "");
+  const lastModified = new Date(cms.updatedAt || Date.now());
 
   const mainRoutes: MetadataRoute.Sitemap = [
     {
-      url: siteConfig.siteUrl,
+      url: baseUrl,
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${siteConfig.siteUrl}/services`,
+      url: `${baseUrl}/services`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
-      url: `${siteConfig.siteUrl}/blog`,
+      url: `${baseUrl}/blog`,
       lastModified,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${siteConfig.siteUrl}/contact`,
+      url: `${baseUrl}/contact`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.85,
     },
   ];
 
-  const blogRoutes: MetadataRoute.Sitemap = blogPosts.map((post) => ({
-    url: `${siteConfig.siteUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.datePublished),
-    changeFrequency: "monthly",
-    priority: 0.75,
-  }));
+  const publishedBlogs: MetadataRoute.Sitemap = cms.blogPosts
+    .filter((post) => post.status === "published")
+    .map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.datePublished || Date.now()),
+      changeFrequency: "monthly",
+      priority: 0.75,
+    }));
 
-  return [...mainRoutes, ...blogRoutes];
+  return [...mainRoutes, ...publishedBlogs];
 }

@@ -6,7 +6,10 @@ import { AboutSection } from "@/components/AboutSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { PortfolioSection } from "@/components/PortfolioSection";
 import { ProcessSection } from "@/components/ProcessSection";
-import { getWhatsAppUrl, siteConfig } from "@/data/portfolio";
+import { siteConfig } from "@/data/portfolio";
+import { buildWhatsAppUrlFromConfig, getCmsState } from "@/lib/cms-store";
+
+export const dynamic = "force-dynamic";
 
 const HOME_TITLE = "Best Freelance Digital Marketer & SEO Expert Malappuram";
 const HOME_DESCRIPTION =
@@ -40,16 +43,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
-  const whatsappUrl = getWhatsAppUrl();
+export default async function HomePage() {
+  const cms = await getCmsState();
+  const whatsappUrl = buildWhatsAppUrlFromConfig(cms.siteInfo);
 
   const homeJsonLd = [
     {
       "@context": "https://schema.org",
       "@type": "Person",
-      name: siteConfig.fullName,
-      alternateName: siteConfig.brandName,
-      url: siteConfig.siteUrl,
+      name: cms.siteInfo.fullName,
+      alternateName: cms.siteInfo.brandName,
+      url: cms.siteInfo.siteUrl,
       jobTitle: "Freelance Digital Marketer, SEO Expert & Web Developer",
       description: HOME_DESCRIPTION,
       address: {
@@ -58,20 +62,20 @@ export default function HomePage() {
         addressRegion: "Kerala",
         addressCountry: "IN",
       },
-      worksFor: [
-        { "@type": "Organization", name: "gab.ads" },
-        { "@type": "Organization", name: "RETRO CREATIVE" },
-      ],
-      sameAs: siteConfig.socialLinks.map((link) => link.href),
+      worksFor: cms.agencyExperience.map((agency) => ({
+        "@type": "Organization",
+        name: agency.name,
+      })),
+      sameAs: cms.siteInfo.socialLinks.map((link) => link.href),
     },
     {
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
-      name: "Muhammed Sadique — Digital Marketing, SEO & Web Development",
-      url: siteConfig.siteUrl,
-      image: `${siteConfig.siteUrl}/opengraph-image`,
+      name: `${cms.siteInfo.fullName} — Digital Marketing, SEO & Web Development`,
+      url: cms.siteInfo.siteUrl,
+      image: `${cms.siteInfo.siteUrl}/opengraph-image`,
       description: HOME_DESCRIPTION,
-      email: siteConfig.contact.email,
+      email: cms.siteInfo.email,
       areaServed: [
         { "@type": "City", name: "Manjeri" },
         { "@type": "AdministrativeArea", name: "Malappuram" },
@@ -85,7 +89,7 @@ export default function HomePage() {
       },
       provider: {
         "@type": "Person",
-        name: siteConfig.fullName,
+        name: cms.siteInfo.fullName,
       },
     },
   ];
@@ -96,10 +100,14 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
       />
-      <HeroSection />
-      <AboutSection compact />
-      <SkillsSection />
-      <PortfolioSection />
+      <HeroSection siteInfo={cms.siteInfo} />
+      <AboutSection
+        compact
+        siteInfo={cms.siteInfo}
+        agencies={cms.agencyExperience}
+      />
+      <SkillsSection skills={cms.skillsAndTools} />
+      <PortfolioSection boards={cms.boards} />
       <ProcessSection />
 
       {/* Focused Home CTA Band with clean internal links across all 4 routes */}
@@ -136,7 +144,7 @@ export default function HomePage() {
                   href="/contact"
                   className="text-white underline decoration-[#007bff]/60 underline-offset-4 hover:text-[#38bdf8]"
                 >
-                  contact Muhammed Sadique
+                  contact {cms.siteInfo.fullName}
                 </Link>{" "}
                 directly.
               </p>
