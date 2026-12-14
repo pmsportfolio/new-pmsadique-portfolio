@@ -1,7 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { Building2, Camera, Compass, Lightbulb, Layers, MapPin } from "lucide-react";
+import {
+  Building2,
+  Compass,
+  Globe,
+  Lightbulb,
+  Layers,
+  MapPin,
+} from "lucide-react";
 import {
   aboutContent,
   agencyExperience,
@@ -47,8 +54,72 @@ export function AboutSection({
       />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        {/* Top Journey & Profile Grid */}
-        <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-16">
+        {/* Option A: Left Portrait & Profile Card + Right Editorial Bio */}
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column: Larger Portrait Photo + Profile Details */}
+          <div className="lg:col-span-5">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#05070a] p-4 shadow-[0_24px_64px_rgba(0,123,255,0.08)] sm:p-5">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-[#007bff]/[0.12] blur-[90px]"
+                />
+
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#050505]">
+                  <Image
+                    src={heroImage}
+                    alt={heroImageAlt}
+                    fill
+                    loading="eager"
+                    unoptimized={heroImage.startsWith("data:")}
+                    sizes="(max-width: 1024px) 100vw, 420px"
+                    className="object-cover object-top"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#05070a]/75 via-[#05070a]/20 to-transparent"
+                  />
+                </div>
+
+                <div className="mt-5 px-1 pb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-2xl font-bold tracking-tight text-white">
+                      {fullName}
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#38bdf8]/30 bg-[#007bff]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#38bdf8]">
+                      <Globe className="h-3 w-3" aria-hidden="true" />
+                      {domain}
+                    </span>
+                  </div>
+
+                  <p className="mt-1.5 text-sm font-medium text-[#3b82f6]">
+                    {roleTitle}
+                  </p>
+
+                  <div className="mt-4 space-y-2 border-t border-white/[0.08] pt-4 text-xs text-[#949ba5]">
+                    <p className="flex items-center gap-2">
+                      <Building2
+                        className="h-3.5 w-3.5 shrink-0 text-[#38bdf8]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {activeAgencies.map((a) => a.name).join(" & ")}
+                      </span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <MapPin
+                        className="h-3.5 w-3.5 shrink-0 text-[#007bff]"
+                        aria-hidden="true"
+                      />
+                      <span>{location}</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Right Column: Editorial Bio & Availability/Location Bar */}
           <div className="lg:col-span-7">
             <div id="about-heading">
               <SectionHeading
@@ -57,7 +128,7 @@ export function AboutSection({
               />
             </div>
 
-            <div className="mt-8 space-y-5 text-base leading-relaxed text-[#949ba5] sm:text-lg sm:leading-8">
+            <div className="mt-7 space-y-5 text-base leading-relaxed text-[#949ba5] sm:text-lg sm:leading-8">
               {paragraphs.map((paragraph, index) => (
                 <Reveal key={index} delay={0.08 * (index + 1)}>
                   <p>{paragraph}</p>
@@ -66,7 +137,7 @@ export function AboutSection({
             </div>
 
             <Reveal delay={0.22}>
-              <div className="mt-10 grid grid-cols-1 gap-4 rounded-2xl border border-white/[0.08] bg-[#060709] p-5 sm:grid-cols-2 sm:p-6">
+              <div className="mt-9 grid grid-cols-1 gap-4 rounded-2xl border border-white/[0.08] bg-[#05070a] p-5 sm:grid-cols-2 sm:p-6">
                 <div>
                   <span className="font-mono text-[11px] tracking-[0.2em] text-[#949ba5] uppercase">
                     Availability
@@ -90,58 +161,32 @@ export function AboutSection({
               </div>
             </Reveal>
           </div>
+        </div>
 
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            <Reveal>
-              <div className="flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-[#060709] p-5">
-                <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#000000]">
-                  <Image
-                    src={heroImage}
-                    alt={heroImageAlt}
-                    fill
-                    loading="eager"
-                    sizes="80px"
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <p className="font-display text-lg font-bold text-white">
-                    {fullName}
-                  </p>
-                  <p className="mt-1 text-sm text-[#38bdf8]">
-                    {roleTitle}
-                  </p>
-                  <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-[#949ba5]">
-                    <Camera className="h-3.5 w-3.5 text-[#38bdf8]" aria-hidden="true" />
-                    <span>{domain} · Photo Slot Ready</span>
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            {aboutContent.pillars.map((pillar, index) => {
-              const Icon = pillarIcons[index % pillarIcons.length];
-              return (
-                <Reveal key={pillar.title} delay={0.07 * index}>
-                  <div className="group rounded-2xl border border-white/[0.08] bg-[#060709] p-6 transition-all duration-300 hover:border-[#007bff]/45">
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#000000] text-[#007bff] transition-colors group-hover:bg-[#007bff] group-hover:text-white">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <h3 className="font-display text-lg font-bold text-white">
-                          {pillar.title}
-                        </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#949ba5]">
-                          {pillar.description}
-                        </p>
-                      </div>
+        {/* Three Highlight Pillar Cards */}
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {aboutContent.pillars.map((pillar, index) => {
+            const Icon = pillarIcons[index % pillarIcons.length];
+            return (
+              <Reveal key={pillar.title} delay={0.07 * index}>
+                <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#05070a] p-6 transition-all duration-300 hover:border-[#007bff]/45">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#050505] text-[#007bff] transition-colors group-hover:bg-[#007bff] group-hover:text-white">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-lg font-bold text-white">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#949ba5]">
+                        {pillar.description}
+                      </p>
                     </div>
                   </div>
-                </Reveal>
-              );
-            })}
-          </div>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
 
         {/* Agency Experience: gab.ads & RETRO CREATIVE */}

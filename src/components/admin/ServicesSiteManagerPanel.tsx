@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save, Trash2, Upload } from "lucide-react";
 import type { ServiceItem } from "@/data/portfolio";
 import type { CmsState, SiteInfoConfig } from "@/lib/cms-store";
 import {
@@ -9,6 +9,7 @@ import {
   adminLabelClass,
   saveCmsPatch,
   splitCommaList,
+  uploadAdminImage,
 } from "./admin-helpers";
 
 interface ServicesSiteManagerPanelProps {
@@ -37,6 +38,27 @@ export function ServicesSiteManagerPanel({
   const [localSiteInfo, setLocalSiteInfo] = useState<SiteInfoConfig>(siteInfo);
   const [savingServices, setSavingServices] = useState(false);
   const [savingSiteInfo, setSavingSiteInfo] = useState(false);
+  const [uploadingPortrait, setUploadingPortrait] = useState(false);
+
+  async function handlePortraitUpload(file: File | undefined) {
+    if (!file) return;
+    setUploadingPortrait(true);
+    try {
+      const url = await uploadAdminImage(file);
+      setLocalSiteInfo((prev) => ({ ...prev, heroImage: url }));
+      onNotify(
+        "success",
+        "Portrait uploaded. Click Save Site Info to publish.",
+      );
+    } catch (error) {
+      onNotify(
+        "error",
+        error instanceof Error ? error.message : "Portrait upload failed.",
+      );
+    } finally {
+      setUploadingPortrait(false);
+    }
+  }
 
   function addService() {
     const nextIndex = String(localServices.length + 1).padStart(2, "0");
@@ -315,6 +337,62 @@ export function ServicesSiteManagerPanel({
               }
               className={adminInputClass}
             />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className={adminLabelClass}>
+              About Portrait Photo URL or Upload
+            </label>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input
+                type="text"
+                value={localSiteInfo.heroImage}
+                onChange={(e) =>
+                  setLocalSiteInfo({
+                    ...localSiteInfo,
+                    heroImage: e.target.value,
+                  })
+                }
+                placeholder="/images/profile-placeholder.svg or https://..."
+                className={adminInputClass}
+              />
+              <label className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#38bdf8]/35 bg-[#007bff]/15 px-4 py-2.5 text-xs font-semibold text-[#38bdf8] transition-colors hover:bg-[#007bff]/25">
+                <Upload className="h-4 w-4" />
+                {uploadingPortrait ? "Uploading..." : "Upload Portrait"}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  className="hidden"
+                  disabled={uploadingPortrait}
+                  onChange={(e) =>
+                    void handlePortraitUpload(e.target.files?.[0])
+                  }
+                />
+              </label>
+            </div>
+            {localSiteInfo.heroImage && (
+              <div className="mt-2.5 flex items-center gap-3 rounded-xl border border-white/10 bg-[#05070a] p-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={localSiteInfo.heroImage}
+                  alt={localSiteInfo.heroImageAlt || "Portrait preview"}
+                  className="h-16 w-14 rounded-lg object-cover object-top"
+                />
+                <input
+                  type="text"
+                  value={localSiteInfo.heroImageAlt}
+                  aria-label="Portrait SEO Alt Text"
+                  onChange={(e) =>
+                    setLocalSiteInfo({
+                      ...localSiteInfo,
+                      heroImageAlt: e.target.value,
+                    })
+                  }
+                  placeholder="Portrait SEO Alt Text"
+                  className={adminInputClass}
+                />
+              </div>
+            )}
           </div>
 
           <div className="md:col-span-2">
