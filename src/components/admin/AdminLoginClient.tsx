@@ -94,10 +94,14 @@ export function AdminLoginClient({ isConfigured }: AdminLoginClientProps) {
 
           {!isConfigured && (
             <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-              Admin credentials are not configured in environment variables yet.
-              Set <code className="text-amber-100">ADMIN_CONTACT</code> and{" "}
+              Admin credentials are not configured on the server yet. Set{" "}
+              <code className="text-amber-100">ADMIN_CONTACT</code> and{" "}
               <code className="text-amber-100">ADMIN_PASSWORD</code> in{" "}
-              <code className="text-amber-100">.env.local</code>.
+              <code className="text-amber-100">.env.local</code> locally or in{" "}
+              <strong className="font-semibold text-amber-100">
+                Vercel Project Settings → Environment Variables
+              </strong>{" "}
+              and redeploy.
             </div>
           )}
 

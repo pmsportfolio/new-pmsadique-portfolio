@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       {
         ok: false,
         message:
-          "Admin credentials are not configured on the server (.env.local).",
+          "Admin credentials are not configured on the server. Set ADMIN_CONTACT and ADMIN_PASSWORD in .env.local or Vercel Environment Variables.",
       },
       { status: 503 }
     );

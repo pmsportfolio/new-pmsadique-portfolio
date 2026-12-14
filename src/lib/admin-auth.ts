@@ -9,12 +9,22 @@ interface SessionPayload {
   exp: number;
 }
 
+const DEFAULT_ADMIN_CONTACT = "9744905093";
+
+function getExpectedContact(): string {
+  return process.env.ADMIN_CONTACT?.trim() || DEFAULT_ADMIN_CONTACT;
+}
+
+function getExpectedPassword(): string | null {
+  return process.env.ADMIN_PASSWORD?.trim() || null;
+}
+
 function getSessionSecret(): string | null {
   const secret = process.env.ADMIN_SESSION_SECRET?.trim();
   if (secret && secret.length >= 16) {
     return secret;
   }
-  const password = process.env.ADMIN_PASSWORD?.trim();
+  const password = getExpectedPassword();
   if (password) {
     return crypto.createHash("sha256").update(`pms-fallback:${password}`).digest("hex");
   }
@@ -34,17 +44,15 @@ function safeEqualString(a: string, b: string): boolean {
 }
 
 export function isAdminConfigured(): boolean {
-  return Boolean(
-    process.env.ADMIN_CONTACT?.trim() && process.env.ADMIN_PASSWORD?.trim()
-  );
+  return Boolean(getExpectedContact() && getExpectedPassword());
 }
 
 export function verifyAdminCredentials(
   contactInput: string,
   passwordInput: string
 ): boolean {
-  const expectedContact = process.env.ADMIN_CONTACT?.trim();
-  const expectedPassword = process.env.ADMIN_PASSWORD?.trim();
+  const expectedContact = getExpectedContact();
+  const expectedPassword = getExpectedPassword();
   if (!expectedContact || !expectedPassword) {
     return false;
   }
