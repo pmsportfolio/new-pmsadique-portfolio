@@ -1,14 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  Building2,
-  Compass,
-  Globe,
-  Lightbulb,
-  Layers,
-  MapPin,
-} from "lucide-react";
+import { Building2 } from "lucide-react";
 import {
   aboutContent,
   agencyExperience,
@@ -19,7 +12,7 @@ import {
 import { Reveal, SectionHeading } from "@/components/ui/MotionPrimitives";
 import type { SiteInfoConfig } from "@/lib/cms-store";
 
-const pillarIcons = [Lightbulb, Compass, Layers];
+const pillarSymbols = ["✦", "◈", "⬡"];
 
 export function AboutSection({
   compact = false,
@@ -46,147 +39,141 @@ export function AboutSection({
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative border-t border-white/[0.06] bg-[#000000] py-24 sm:py-28"
+      className="relative border-t border-white/[0.06] bg-[#050505] px-4 py-20 text-white sm:px-6 lg:px-8"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-1/4 left-0 -z-10 h-96 w-96 rounded-full bg-[#007bff]/[0.035] blur-[150px]"
       />
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        {/* Option A: Left Portrait & Profile Card + Right Editorial Bio */}
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Left Column: Larger Portrait Photo + Profile Details */}
-          <div className="lg:col-span-5">
-            <Reveal>
-              <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#05070a] p-4 shadow-[0_24px_64px_rgba(0,123,255,0.08)] sm:p-5">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-[#007bff]/[0.12] blur-[90px]"
-                />
-
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#050505]">
+      <div className="mx-auto max-w-6xl">
+        {/* Top Bento Row: Compact Profile Card (Left) + Editorial Bio (Right) */}
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+          {/* Left: Compact Studio Profile Card (4 Columns) */}
+          <Reveal className="lg:col-span-4">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#090c12] p-5 shadow-[0_0_40px_rgba(0,123,255,0.06)]">
+              <div>
+                {/* Controlled Compact Photo Frame */}
+                <div className="group relative h-[210px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#05070a]">
                   <Image
                     src={heroImage}
                     alt={heroImageAlt}
                     fill
                     loading="eager"
                     unoptimized={heroImage.startsWith("data:")}
-                    sizes="(max-width: 1024px) 100vw, 420px"
-                    className="object-cover object-top"
+                    sizes="(max-width: 1024px) 100vw, 360px"
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#05070a]/75 via-[#05070a]/20 to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090c12] via-transparent to-transparent opacity-75"
                   />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#05070a]/85 px-2.5 py-1 text-[11px] font-medium text-blue-400 backdrop-blur-md">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#007bff]" />
+                    Available for Projects
+                  </span>
                 </div>
 
-                <div className="mt-5 px-1 pb-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-2xl font-bold tracking-tight text-white">
+                {/* Identity Info */}
+                <div className="mt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold tracking-tight text-white">
                       {fullName}
                     </h3>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#38bdf8]/30 bg-[#007bff]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#38bdf8]">
-                      <Globe className="h-3 w-3" aria-hidden="true" />
+                    <span className="rounded-full border border-[#007bff]/25 bg-[#007bff]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#3b82f6]">
                       {domain}
                     </span>
                   </div>
-
-                  <p className="mt-1.5 text-sm font-medium text-[#3b82f6]">
+                  <p className="mt-1 text-xs font-medium text-[#3b82f6]">
                     {roleTitle}
                   </p>
-
-                  <div className="mt-4 space-y-2 border-t border-white/[0.08] pt-4 text-xs text-[#949ba5]">
-                    <p className="flex items-center gap-2">
-                      <Building2
-                        className="h-3.5 w-3.5 shrink-0 text-[#38bdf8]"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {activeAgencies.map((a) => a.name).join(" & ")}
-                      </span>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <MapPin
-                        className="h-3.5 w-3.5 shrink-0 text-[#007bff]"
-                        aria-hidden="true"
-                      />
-                      <span>{location}</span>
-                    </p>
-                  </div>
                 </div>
               </div>
-            </Reveal>
-          </div>
 
-          {/* Right Column: Editorial Bio & Availability/Location Bar */}
-          <div className="lg:col-span-7">
-            <div id="about-heading">
-              <SectionHeading
-                eyebrow="FULL PROFILE · ABOUT"
-                title={heading}
-              />
-            </div>
-
-            <div className="mt-7 space-y-5 text-base leading-relaxed text-[#949ba5] sm:text-lg sm:leading-8">
-              {paragraphs.map((paragraph, index) => (
-                <Reveal key={index} delay={0.08 * (index + 1)}>
-                  <p>{paragraph}</p>
-                </Reveal>
-              ))}
-            </div>
-
-            <Reveal delay={0.22}>
-              <div className="mt-9 grid grid-cols-1 gap-4 rounded-2xl border border-white/[0.08] bg-[#05070a] p-5 sm:grid-cols-2 sm:p-6">
-                <div>
-                  <span className="font-mono text-[11px] tracking-[0.2em] text-[#949ba5] uppercase">
-                    Availability
+              {/* Compact Meta Footer */}
+              <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-zinc-400">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-zinc-500">Studios</span>
+                  <span className="text-right font-medium text-zinc-200">
+                    {activeAgencies.map((a) => a.name).join(" · ")}
                   </span>
-                  <p className="mt-1.5 text-sm font-medium text-white">
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-zinc-500">Base</span>
+                  <span className="text-right font-medium text-zinc-200">
+                    {location}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Right: Editorial Bio Card (8 Columns) */}
+          <Reveal delay={0.08} className="lg:col-span-8">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#090c12] p-6 sm:p-8">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] font-semibold tracking-widest text-zinc-300 uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#007bff]" />
+                  Full Profile · About
+                </span>
+
+                <h2
+                  id="about-heading"
+                  className="mt-4 text-2xl leading-[1.18] font-bold tracking-tight text-white sm:text-3xl lg:text-[34px]"
+                >
+                  {heading}
+                </h2>
+
+                <div className="mt-4 space-y-3 text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
+                  {paragraphs.map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bottom Status Strip */}
+              <div className="mt-6 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
+                <div className="rounded-xl border border-white/[0.07] bg-[#05070a] px-4 py-3">
+                  <p className="text-[10px] font-semibold tracking-widest text-zinc-500 uppercase">
+                    Availability
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-white sm:text-sm">
                     {availability}
                   </p>
                 </div>
-                <div>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-[#949ba5] uppercase">
-                    <MapPin
-                      className="h-3 w-3 text-[#007bff]"
-                      aria-hidden="true"
-                    />
+                <div className="rounded-xl border border-white/[0.07] bg-[#05070a] px-4 py-3">
+                  <p className="text-[10px] font-semibold tracking-widest text-zinc-500 uppercase">
                     Location
-                  </span>
-                  <p className="mt-1.5 text-sm font-medium text-white">
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-white sm:text-sm">
                     {location}
                   </p>
                 </div>
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
 
-        {/* Three Highlight Pillar Cards */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {aboutContent.pillars.map((pillar, index) => {
-            const Icon = pillarIcons[index % pillarIcons.length];
-            return (
-              <Reveal key={pillar.title} delay={0.07 * index}>
-                <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#05070a] p-6 transition-all duration-300 hover:border-[#007bff]/45">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#050505] text-[#007bff] transition-colors group-hover:bg-[#007bff] group-hover:text-white">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h3 className="font-display text-lg font-bold text-white">
-                        {pillar.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#949ba5]">
-                        {pillar.description}
-                      </p>
-                    </div>
-                  </div>
+        {/* Bottom Bento Row: 3 Core Pillars */}
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {aboutContent.pillars.map((pillar, index) => (
+            <Reveal key={pillar.title} delay={0.06 * index}>
+              <div className="h-full rounded-2xl border border-white/10 bg-[#090c12] p-6 transition-colors hover:border-[#007bff]/40">
+                <div
+                  aria-hidden="true"
+                  className="mb-4 flex h-9 w-9 items-center justify-center rounded-lg border border-[#007bff]/25 bg-[#007bff]/10 text-[#3b82f6]"
+                >
+                  {pillarSymbols[index % pillarSymbols.length]}
                 </div>
-              </Reveal>
-            );
-          })}
+                <h3 className="text-base font-semibold text-white">
+                  {pillar.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  {pillar.description}
+                </p>
+              </div>
+            </Reveal>
+          ))}
         </div>
 
         {/* Agency Experience: gab.ads & RETRO CREATIVE */}
