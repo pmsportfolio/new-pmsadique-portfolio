@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { isAdminAuthenticated, isAdminConfigured } from "@/lib/admin-auth";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
 
 export const dynamic = "force-dynamic";
@@ -23,5 +23,5 @@ export default async function AdminLoginPage() {
     redirect("/admin");
   }
 
-  return <AdminLoginClient isConfigured={isAdminConfigured()} />;
+  return <AdminLoginClient />;
 }

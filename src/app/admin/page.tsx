@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getCmsState } from "@/lib/cms-store";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 
 export const dynamic = "force-dynamic";
@@ -26,5 +27,10 @@ export default async function AdminDashboardPage() {
   }
 
   const cms = await getCmsState();
-  return <AdminDashboardClient initialData={cms} />;
+  return (
+    <AdminDashboardClient
+      initialData={cms}
+      firebaseConfigured={isFirebaseConfigured()}
+    />
+  );
 }

@@ -5,11 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Lock, Phone, ShieldCheck } from "lucide-react";
 
-interface AdminLoginClientProps {
-  isConfigured: boolean;
-}
-
-export function AdminLoginClient({ isConfigured }: AdminLoginClientProps) {
+export function AdminLoginClient() {
   const router = useRouter();
   const [contact, setContact] = useState("");
   const [password, setPassword] = useState("");
@@ -92,19 +88,6 @@ export function AdminLoginClient({ isConfigured }: AdminLoginClientProps) {
             </p>
           </div>
 
-          {!isConfigured && (
-            <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-              Admin credentials are not configured on the server yet. Set{" "}
-              <code className="text-amber-100">ADMIN_CONTACT</code> and{" "}
-              <code className="text-amber-100">ADMIN_PASSWORD</code> in{" "}
-              <code className="text-amber-100">.env.local</code> locally or in{" "}
-              <strong className="font-semibold text-amber-100">
-                Vercel Project Settings → Environment Variables
-              </strong>{" "}
-              and redeploy.
-            </div>
-          )}
-
           {error && (
             <div
               role="alert"
@@ -175,7 +158,7 @@ export function AdminLoginClient({ isConfigured }: AdminLoginClientProps) {
 
             <button
               type="submit"
-              disabled={submitting || !isConfigured}
+              disabled={submitting}
               className="mt-2 inline-flex w-full items-center justify-center rounded-xl bg-[#007bff] px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,123,255,0.3)] transition-all hover:bg-[#1a88ff] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Signing In..." : "Access Admin Dashboard"}

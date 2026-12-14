@@ -173,6 +173,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               alt={post.coverImageAlt || post.title}
               fill
               priority
+              unoptimized={post.coverImage.startsWith("data:")}
               sizes="(max-width: 768px) 100vw, 768px"
               className="object-cover"
             />

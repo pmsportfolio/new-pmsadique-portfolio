@@ -165,6 +165,7 @@ export function PortfolioSection({
                             src={item.image}
                             alt={item.imageAlt}
                             fill
+                            unoptimized={item.image.startsWith("data:")}
                             sizes="(max-width: 768px) 100vw, 30vw"
                             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                           />
@@ -254,6 +255,7 @@ export function PortfolioSection({
                   src={activeLightbox.item.image}
                   alt={activeLightbox.item.imageAlt}
                   fill
+                  unoptimized={activeLightbox.item.image.startsWith("data:")}
                   sizes="(max-width: 768px) 100vw, 672px"
                   className="object-contain p-4"
                 />

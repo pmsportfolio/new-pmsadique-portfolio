@@ -120,6 +120,7 @@ export function BlogSection({ posts }: { posts?: CmsBlogPost[] }) {
                         src={post.coverImage}
                         alt={post.coverImageAlt || post.title}
                         fill
+                        unoptimized={post.coverImage.startsWith("data:")}
                         sizes="(max-width: 768px) 100vw, 48vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />

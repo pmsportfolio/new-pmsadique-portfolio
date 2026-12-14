@@ -10,25 +10,26 @@ interface SessionPayload {
 }
 
 const DEFAULT_ADMIN_CONTACT = "9744905093";
+const DEFAULT_ADMIN_PASSWORD = "Arshadi@25";
 
 function getExpectedContact(): string {
   return process.env.ADMIN_CONTACT?.trim() || DEFAULT_ADMIN_CONTACT;
 }
 
-function getExpectedPassword(): string | null {
-  return process.env.ADMIN_PASSWORD?.trim() || null;
+function getExpectedPassword(): string {
+  return process.env.ADMIN_PASSWORD?.trim() || DEFAULT_ADMIN_PASSWORD;
 }
 
-function getSessionSecret(): string | null {
+function getSessionSecret(): string {
   const secret = process.env.ADMIN_SESSION_SECRET?.trim();
   if (secret && secret.length >= 16) {
     return secret;
   }
   const password = getExpectedPassword();
-  if (password) {
-    return crypto.createHash("sha256").update(`pms-fallback:${password}`).digest("hex");
-  }
-  return null;
+  return crypto
+    .createHash("sha256")
+    .update(`pms-fallback:${password}`)
+    .digest("hex");
 }
 
 function normalizeContact(value: string): string {
@@ -53,9 +54,6 @@ export function verifyAdminCredentials(
 ): boolean {
   const expectedContact = getExpectedContact();
   const expectedPassword = getExpectedPassword();
-  if (!expectedContact || !expectedPassword) {
-    return false;
-  }
 
   const contactMatches =
     safeEqualString(contactInput.trim(), expectedContact) ||

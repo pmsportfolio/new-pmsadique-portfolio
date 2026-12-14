@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Briefcase,
   Building2,
+  Database,
   ExternalLink,
   FileText,
   FolderKanban,
@@ -15,6 +16,7 @@ import {
   Menu,
   Plus,
   Settings,
+  UploadCloud,
   X,
 } from "lucide-react";
 import type { CmsState } from "@/lib/cms-store";
@@ -26,6 +28,7 @@ import { InboxManagerPanel } from "./InboxManagerPanel";
 
 interface AdminDashboardClientProps {
   initialData: CmsState;
+  firebaseConfigured?: boolean;
 }
 
 type AdminTab =
@@ -38,12 +41,14 @@ type AdminTab =
 
 export function AdminDashboardClient({
   initialData,
+  firebaseConfigured = false,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [cms, setCms] = useState<CmsState>(initialData);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [notice, setNotice] = useState<{
     type: "success" | "error";
     text: string;
@@ -77,6 +82,37 @@ export function AdminDashboardClient({
     } catch {
       setSigningOut(false);
       notify("error", "Failed to sign out.");
+    }
+  }
+
+  async function handleSeedFirestore() {
+    setSeeding(true);
+    try {
+      const response = await fetch("/api/admin/seed", { method: "POST" });
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        data?: CmsState;
+      };
+      if (!response.ok || !payload.ok) {
+        notify(
+          "error",
+          payload.message ?? "Unable to seed Firestore right now.",
+        );
+        return;
+      }
+      if (payload.data) {
+        setCms(payload.data);
+      }
+      notify(
+        "success",
+        payload.message ?? "Default data seeded to Cloud Firestore.",
+      );
+      router.refresh();
+    } catch {
+      notify("error", "Failed to connect to /api/admin/seed.");
+    } finally {
+      setSeeding(false);
     }
   }
 
@@ -253,21 +289,52 @@ export function AdminDashboardClient({
           {activeTab === "overview" && (
             <div className="space-y-6">
               <div className="rounded-2xl border border-white/10 bg-[#0b1017] p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#38bdf8]">
-                  Welcome Back
-                </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
-                  {cms.siteInfo.fullName} — Portfolio Control Center
-                </h2>
-                <p className="mt-1 text-xs text-[#949ba5]">
-                  Changes saved here update{" "}
-                  <code className="text-zinc-300">/</code>,{" "}
-                  <code className="text-zinc-300">/services</code>,{" "}
-                  <code className="text-zinc-300">/blog</code>,{" "}
-                  <code className="text-zinc-300">/contact</code>, and{" "}
-                  <code className="text-zinc-300">/sitemap.xml</code>{" "}
-                  immediately.
-                </p>
+                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#38bdf8]">
+                      Welcome Back
+                    </p>
+                    <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+                      {cms.siteInfo.fullName} — Portfolio Control Center
+                    </h2>
+                    <p className="mt-1 text-xs text-[#949ba5]">
+                      Changes saved here update{" "}
+                      <code className="text-zinc-300">/</code>,{" "}
+                      <code className="text-zinc-300">/services</code>,{" "}
+                      <code className="text-zinc-300">/blog</code>,{" "}
+                      <code className="text-zinc-300">/contact</code>, and{" "}
+                      <code className="text-zinc-300">/sitemap.xml</code>{" "}
+                      immediately.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span
+                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                        firebaseConfigured
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                          : "border-amber-500/30 bg-amber-500/10 text-amber-200"
+                      }`}
+                    >
+                      <Database className="h-3.5 w-3.5" />
+                      {firebaseConfigured
+                        ? "Cloud Firestore Connected"
+                        : "Fallback Mode (Add Firebase Keys)"}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={handleSeedFirestore}
+                      disabled={seeding}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#38bdf8]/35 bg-[#007bff]/15 px-4 py-2 text-xs font-semibold text-[#38bdf8] transition-colors hover:bg-[#007bff]/25 disabled:opacity-50"
+                    >
+                      <UploadCloud className="h-4 w-4" />
+                      {seeding
+                        ? "Seeding Firestore..."
+                        : "Seed Default Data to Firestore"}
+                    </button>
+                  </div>
+                </div>
               </div>
 
               {/* Stat Cards */}

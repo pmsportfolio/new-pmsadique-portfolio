@@ -1,6 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  writeBatch,
+  type Firestore,
+} from "firebase/firestore";
+import {
   aboutContent,
   agencyExperience,
   blogPosts,
@@ -10,11 +19,18 @@ import {
   skillsAndTools,
   type AgencyExperience,
   type BlogPost,
+  type BoardFilter,
+  type BoardWorkItem,
   type PortfolioBoard,
   type ServiceItem,
   type SkillTool,
   type SocialLink,
 } from "@/data/portfolio";
+import {
+  FIRESTORE_COLLECTIONS,
+  getFirestoreDb,
+  isFirebaseConfigured,
+} from "./firebase";
 
 export interface CmsBlogPost extends BlogPost {
   status: "published" | "draft";
@@ -71,10 +87,47 @@ export interface CmsState {
   updatedAt: string;
 }
 
+interface FirestoreSiteSettingsDoc {
+  siteInfo?: Partial<SiteInfoConfig>;
+  agencyExperience?: AgencyExperience[];
+  skillsAndTools?: SkillTool[];
+  updatedAt?: string;
+  seededAt?: string;
+}
+
+interface FirestoreWorkDoc extends BoardWorkItem {
+  boardId: BoardFilter;
+  order: number;
+}
+
+interface FirestorePostDoc extends CmsBlogPost {
+  order?: number;
+}
+
+interface FirestoreServiceDoc extends ServiceItem {
+  order?: number;
+}
+
 const DATA_FILE_PRIMARY = path.join(process.cwd(), "data", "portfolio-cms.json");
 const DATA_FILE_TMP = path.join("/tmp", "portfolio-cms.json");
 
-function createDefaultCmsState(): CmsState {
+function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefined(item)) as unknown as T;
+  }
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) {
+        out[k] = stripUndefined(v);
+      }
+    }
+    return out as T;
+  }
+  return value;
+}
+
+export function createDefaultCmsState(): CmsState {
   return {
     siteInfo: {
       brandName: siteConfig.brandName,
@@ -139,61 +192,6 @@ function createDefaultCmsState(): CmsState {
   };
 }
 
-function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return null;
-  return { url: url.replace(/\/$/, ""), key };
-}
-
-async function readFromSupabase(): Promise<CmsState | null> {
-  const sb = getSupabaseConfig();
-  if (!sb) return null;
-
-  try {
-    const res = await fetch(
-      `${sb.url}/rest/v1/portfolio_cms?id=eq.main&select=payload`,
-      {
-        headers: {
-          apikey: sb.key,
-          Authorization: `Bearer ${sb.key}`,
-        },
-        cache: "no-store",
-      }
-    );
-    if (!res.ok) return null;
-    const rows = (await res.json()) as Array<{ payload?: CmsState }>;
-    return rows?.[0]?.payload ?? null;
-  } catch {
-    return null;
-  }
-}
-
-async function writeToSupabase(state: CmsState): Promise<boolean> {
-  const sb = getSupabaseConfig();
-  if (!sb) return false;
-
-  try {
-    const res = await fetch(`${sb.url}/rest/v1/portfolio_cms`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: sb.key,
-        Authorization: `Bearer ${sb.key}`,
-        Prefer: "resolution=merge-duplicates",
-      },
-      body: JSON.stringify({
-        id: "main",
-        payload: state,
-        updated_at: state.updatedAt,
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
 function mergeWithDefaults(partial: Partial<CmsState> | null): CmsState {
   const defaults = createDefaultCmsState();
   if (!partial) return defaults;
@@ -218,10 +216,319 @@ function mergeWithDefaults(partial: Partial<CmsState> | null): CmsState {
   };
 }
 
+async function readFromFirestore(db: Firestore): Promise<CmsState | null> {
+  try {
+    const [settingsSnap, worksSnap, postsSnap, servicesSnap, messagesSnap] =
+      await Promise.all([
+        getDoc(doc(db, FIRESTORE_COLLECTIONS.siteSettings, "main")),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.portfolioWorks)),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.blogPosts)),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.services)),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.contactMessages)),
+      ]);
+
+    const settingsData = settingsSnap.exists()
+      ? (settingsSnap.data() as FirestoreSiteSettingsDoc)
+      : null;
+
+    const hasAnySeededContent =
+      Boolean(settingsData?.seededAt) ||
+      settingsSnap.exists() ||
+      !worksSnap.empty ||
+      !postsSnap.empty ||
+      !servicesSnap.empty;
+
+    const messages: ContactInquiry[] = messagesSnap.docs
+      .map((snap): ContactInquiry => {
+        const data = snap.data() as Partial<ContactInquiry>;
+        const status: ContactInquiry["status"] =
+          data.status === "read" || data.status === "resolved"
+            ? data.status
+            : "unread";
+        return {
+          id: data.id || snap.id,
+          name: data.name ?? "",
+          email: data.email ?? "",
+          service: data.service ?? "General Inquiry",
+          message: data.message ?? "",
+          status,
+          createdAt: data.createdAt ?? new Date().toISOString(),
+        };
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    if (!hasAnySeededContent) {
+      if (messages.length === 0) {
+        return null;
+      }
+      const defaults = createDefaultCmsState();
+      return { ...defaults, messages };
+    }
+
+    const defaults = createDefaultCmsState();
+    const isSeeded = Boolean(settingsData?.seededAt);
+
+    // Reconstruct Portfolio Boards
+    let boards = defaults.boards;
+    if (!worksSnap.empty || isSeeded) {
+      const grouped = new Map<BoardFilter, FirestoreWorkDoc[]>();
+      for (const board of portfolioBoards) {
+        grouped.set(board.id, []);
+      }
+      for (const snap of worksSnap.docs) {
+        const raw = snap.data() as Partial<FirestoreWorkDoc>;
+        const boardId =
+          raw.boardId && grouped.has(raw.boardId)
+            ? raw.boardId
+            : portfolioBoards[0].id;
+        grouped.get(boardId)?.push({
+          id: raw.id || snap.id,
+          boardId,
+          order: typeof raw.order === "number" ? raw.order : 999,
+          title: raw.title ?? "Untitled Work",
+          subtitle: raw.subtitle ?? "",
+          description: raw.description ?? "",
+          image: raw.image ?? "/images/boards/social-01.svg",
+          imageAlt: raw.imageAlt ?? raw.title ?? "Portfolio work",
+          deliverables: Array.isArray(raw.deliverables) ? raw.deliverables : [],
+          tools: Array.isArray(raw.tools) ? raw.tools : [],
+          isPlaceholder: Boolean(raw.isPlaceholder),
+        });
+      }
+      boards = portfolioBoards.map((boardMeta) => {
+        const items = (grouped.get(boardMeta.id) ?? [])
+          .sort((a, b) => a.order - b.order)
+          .map((docItem): BoardWorkItem => ({
+            id: docItem.id,
+            title: docItem.title,
+            subtitle: docItem.subtitle,
+            description: docItem.description,
+            image: docItem.image,
+            imageAlt: docItem.imageAlt,
+            deliverables: docItem.deliverables,
+            tools: docItem.tools,
+            isPlaceholder: docItem.isPlaceholder,
+          }));
+        return {
+          id: boardMeta.id,
+          titleWhite: boardMeta.titleWhite,
+          titleAccent: boardMeta.titleAccent,
+          aspectClass: boardMeta.aspectClass,
+          items,
+        };
+      });
+    }
+
+    // Reconstruct Blog Posts
+    let resolvedPosts = defaults.blogPosts;
+    if (!postsSnap.empty || isSeeded) {
+      resolvedPosts = postsSnap.docs
+        .map((snap) => {
+          const raw = snap.data() as Partial<FirestorePostDoc>;
+          return {
+            id: raw.id || snap.id,
+            slug: raw.slug ?? snap.id,
+            title: raw.title ?? "Untitled Post",
+            seoTitle: raw.seoTitle ?? raw.title ?? "Blog Article",
+            seoDescription: raw.seoDescription ?? raw.summary ?? "",
+            category: raw.category ?? "SEO",
+            datePublished:
+              raw.datePublished ?? new Date().toISOString().slice(0, 10),
+            readTime: raw.readTime ?? "5 min read",
+            summary: raw.summary ?? "",
+            sections: Array.isArray(raw.sections) ? raw.sections : [],
+            isDraftPlaceholder: raw.status === "draft",
+            status: (raw.status === "draft" ? "draft" : "published") as
+              | "published"
+              | "draft",
+            focusKeyword: raw.focusKeyword ?? "",
+            coverImage: raw.coverImage ?? "",
+            coverImageAlt: raw.coverImageAlt ?? raw.title ?? "",
+            contentMarkdown: raw.contentMarkdown ?? "",
+            order: typeof raw.order === "number" ? raw.order : 999,
+          };
+        })
+        .sort((a, b) => {
+          if (a.order !== b.order) return a.order - b.order;
+          return b.datePublished.localeCompare(a.datePublished);
+        })
+        .map(({ order: _order, ...post }) => {
+          void _order;
+          return post;
+        });
+    }
+
+    // Reconstruct Services
+    let resolvedServices = defaults.services;
+    if (!servicesSnap.empty || isSeeded) {
+      resolvedServices = servicesSnap.docs
+        .map((snap) => {
+          const raw = snap.data() as Partial<FirestoreServiceDoc>;
+          return {
+            id: raw.id || snap.id,
+            index: raw.index ?? "01",
+            title: raw.title ?? "Service",
+            description: raw.description ?? "",
+            deliverables: Array.isArray(raw.deliverables)
+              ? raw.deliverables
+              : [],
+            iconName: raw.iconName ?? "Megaphone",
+            order:
+              typeof raw.order === "number"
+                ? raw.order
+                : Number(raw.index) || 999,
+          };
+        })
+        .sort((a, b) => a.order - b.order)
+        .map(({ order: _order, ...service }) => {
+          void _order;
+          return service;
+        });
+    }
+
+    return mergeWithDefaults({
+      siteInfo: settingsData?.siteInfo
+        ? { ...defaults.siteInfo, ...settingsData.siteInfo }
+        : defaults.siteInfo,
+      agencyExperience: Array.isArray(settingsData?.agencyExperience)
+        ? settingsData.agencyExperience
+        : defaults.agencyExperience,
+      skillsAndTools: Array.isArray(settingsData?.skillsAndTools)
+        ? settingsData.skillsAndTools
+        : defaults.skillsAndTools,
+      boards,
+      blogPosts: resolvedPosts,
+      services: resolvedServices,
+      messages,
+      updatedAt: settingsData?.updatedAt ?? defaults.updatedAt,
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function writeToFirestore(
+  db: Firestore,
+  state: CmsState,
+  markSeeded = false,
+): Promise<boolean> {
+  try {
+    const [settingsSnap, worksSnap, postsSnap, servicesSnap, messagesSnap] =
+      await Promise.all([
+        getDoc(doc(db, FIRESTORE_COLLECTIONS.siteSettings, "main")),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.portfolioWorks)),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.blogPosts)),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.services)),
+        getDocs(collection(db, FIRESTORE_COLLECTIONS.contactMessages)),
+      ]);
+
+    const existingSettings = settingsSnap.exists()
+      ? (settingsSnap.data() as FirestoreSiteSettingsDoc)
+      : null;
+
+    const batch = writeBatch(db);
+
+    // 1. site_settings/main
+    batch.set(
+      doc(db, FIRESTORE_COLLECTIONS.siteSettings, "main"),
+      stripUndefined({
+        siteInfo: state.siteInfo,
+        agencyExperience: state.agencyExperience,
+        skillsAndTools: state.skillsAndTools,
+        updatedAt: state.updatedAt,
+        seededAt: markSeeded
+          ? state.updatedAt
+          : existingSettings?.seededAt ?? state.updatedAt,
+      }),
+    );
+
+    // 2. portfolio_works
+    const nextWorkIds = new Set<string>();
+    let workOrder = 0;
+    for (const board of state.boards) {
+      for (const item of board.items) {
+        nextWorkIds.add(item.id);
+        batch.set(
+          doc(db, FIRESTORE_COLLECTIONS.portfolioWorks, item.id),
+          stripUndefined({
+            ...item,
+            boardId: board.id,
+            order: workOrder++,
+          }),
+        );
+      }
+    }
+    for (const existingDoc of worksSnap.docs) {
+      if (!nextWorkIds.has(existingDoc.id)) {
+        batch.delete(existingDoc.ref);
+      }
+    }
+
+    // 3. blog_posts
+    const nextPostIds = new Set<string>();
+    state.blogPosts.forEach((post, idx) => {
+      nextPostIds.add(post.id);
+      batch.set(
+        doc(db, FIRESTORE_COLLECTIONS.blogPosts, post.id),
+        stripUndefined({
+          ...post,
+          order: idx,
+        }),
+      );
+    });
+    for (const existingDoc of postsSnap.docs) {
+      if (!nextPostIds.has(existingDoc.id)) {
+        batch.delete(existingDoc.ref);
+      }
+    }
+
+    // 4. services
+    const nextServiceIds = new Set<string>();
+    state.services.forEach((service, idx) => {
+      nextServiceIds.add(service.id);
+      batch.set(
+        doc(db, FIRESTORE_COLLECTIONS.services, service.id),
+        stripUndefined({
+          ...service,
+          order: idx,
+        }),
+      );
+    });
+    for (const existingDoc of servicesSnap.docs) {
+      if (!nextServiceIds.has(existingDoc.id)) {
+        batch.delete(existingDoc.ref);
+      }
+    }
+
+    // 5. contact_messages
+    const nextMsgIds = new Set<string>();
+    for (const msg of state.messages) {
+      nextMsgIds.add(msg.id);
+      batch.set(
+        doc(db, FIRESTORE_COLLECTIONS.contactMessages, msg.id),
+        stripUndefined(msg),
+      );
+    }
+    for (const existingDoc of messagesSnap.docs) {
+      if (!nextMsgIds.has(existingDoc.id)) {
+        batch.delete(existingDoc.ref);
+      }
+    }
+
+    await batch.commit();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function getCmsState(): Promise<CmsState> {
-  const sbState = await readFromSupabase();
-  if (sbState) {
-    return mergeWithDefaults(sbState);
+  const db = getFirestoreDb();
+  if (db) {
+    const firestoreState = await readFromFirestore(db);
+    if (firestoreState) {
+      return firestoreState;
+    }
   }
 
   for (const filePath of [DATA_FILE_PRIMARY, DATA_FILE_TMP]) {
@@ -244,8 +551,12 @@ export async function saveCmsState(nextState: CmsState): Promise<CmsState> {
     updatedAt: new Date().toISOString(),
   };
 
-  if (await writeToSupabase(normalized)) {
-    return normalized;
+  const db = getFirestoreDb();
+  if (db) {
+    const ok = await writeToFirestore(db, normalized);
+    if (ok) {
+      return normalized;
+    }
   }
 
   const serialized = JSON.stringify(normalized, null, 2);
@@ -260,9 +571,8 @@ export async function saveCmsState(nextState: CmsState): Promise<CmsState> {
 }
 
 export async function appendContactMessage(
-  inquiry: Omit<ContactInquiry, "id" | "status" | "createdAt">
+  inquiry: Omit<ContactInquiry, "id" | "status" | "createdAt">,
 ): Promise<ContactInquiry> {
-  const state = await getCmsState();
   const entry: ContactInquiry = {
     id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     name: inquiry.name,
@@ -273,12 +583,85 @@ export async function appendContactMessage(
     createdAt: new Date().toISOString(),
   };
 
+  const db = getFirestoreDb();
+  if (db) {
+    try {
+      await setDoc(
+        doc(db, FIRESTORE_COLLECTIONS.contactMessages, entry.id),
+        stripUndefined(entry),
+      );
+      return entry;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  const state = await getCmsState();
   await saveCmsState({
     ...state,
     messages: [entry, ...state.messages],
   });
 
   return entry;
+}
+
+export async function seedCmsToFirestore(): Promise<{
+  ok: boolean;
+  message: string;
+  counts?: {
+    works: number;
+    posts: number;
+    services: number;
+    messages: number;
+  };
+  data?: CmsState;
+}> {
+  if (!isFirebaseConfigured()) {
+    return {
+      ok: false,
+      message:
+        "Firebase environment variables are not configured yet. Add NEXT_PUBLIC_FIREBASE_* keys first.",
+    };
+  }
+
+  const db = getFirestoreDb();
+  if (!db) {
+    return {
+      ok: false,
+      message: "Unable to initialize Cloud Firestore client.",
+    };
+  }
+
+  const current = await getCmsState();
+  const stateToSeed: CmsState = {
+    ...current,
+    updatedAt: new Date().toISOString(),
+  };
+
+  const success = await writeToFirestore(db, stateToSeed, true);
+  if (!success) {
+    return {
+      ok: false,
+      message:
+        "Firestore write failed. Check your Firebase config and Firestore security rules.",
+    };
+  }
+
+  const totalWorks = stateToSeed.boards.reduce(
+    (sum, b) => sum + b.items.length,
+    0,
+  );
+  return {
+    ok: true,
+    message: `Seeded ${totalWorks} works, ${stateToSeed.blogPosts.length} blog posts, ${stateToSeed.services.length} services, and site settings to Cloud Firestore.`,
+    counts: {
+      works: totalWorks,
+      posts: stateToSeed.blogPosts.length,
+      services: stateToSeed.services.length,
+      messages: stateToSeed.messages.length,
+    },
+    data: stateToSeed,
+  };
 }
 
 export { buildWhatsAppUrlFromConfig } from "./whatsapp";

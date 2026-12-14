@@ -43,7 +43,7 @@ function createBlankWork(): BoardWorkItem {
     title: "",
     subtitle: "",
     description: "",
-    image: "/images/graphic-placeholder.svg",
+    image: "/images/boards/social-01.svg",
     imageAlt: "",
     deliverables: [],
     tools: [],
@@ -415,6 +415,29 @@ export function PortfolioManagerPanel({
                     }
                   />
                 </label>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[#949ba5]">Presets:</span>
+                {[
+                  { label: "Social", path: "/images/boards/social-01.svg" },
+                  { label: "Branding", path: "/images/boards/branding-01.svg" },
+                  { label: "Web UI", path: "/images/boards/web-01.svg" },
+                  { label: "SEO & Ads", path: "/images/boards/seo-01.svg" },
+                ].map((preset) => (
+                  <button
+                    key={preset.path}
+                    type="button"
+                    onClick={() =>
+                      setEditor({
+                        ...editor,
+                        item: { ...editor.item, image: preset.path },
+                      })
+                    }
+                    className="rounded-md border border-white/10 bg-[#05070a] px-2 py-0.5 font-mono text-[11px] text-[#38bdf8] hover:border-[#38bdf8]/40"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
               {editor.item.image && (
                 <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/10 bg-[#05070a] p-2.5">

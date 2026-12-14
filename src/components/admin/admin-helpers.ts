@@ -22,9 +22,66 @@ export async function saveCmsPatch(
   return payload.data;
 }
 
+async function compressImageForFirestore(file: File): Promise<File> {
+  if (
+    typeof window === "undefined" ||
+    file.type === "image/svg+xml" ||
+    file.size <= 180 * 1024
+  ) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      try {
+        const maxWidth = 1200;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob || blob.size >= file.size) {
+              resolve(file);
+              return;
+            }
+            const cleanName = file.name.replace(/\.[^.]+$/, "") || "image";
+            resolve(
+              new File([blob], `${cleanName}.webp`, { type: "image/webp" }),
+            );
+          },
+          "image/webp",
+          0.78,
+        );
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
 export async function uploadAdminImage(file: File): Promise<string> {
+  const prepared = await compressImageForFirestore(file);
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", prepared);
 
   const response = await fetch("/api/admin/upload", {
     method: "POST",
