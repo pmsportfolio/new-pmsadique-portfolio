@@ -125,7 +125,7 @@ export function PortfolioSection({
                 className="flex flex-col items-center"
               >
                 {/* Bold Uppercase Two-Tone Board Title */}
-                <h3 className="text-center font-display text-2xl font-extrabold tracking-wide uppercase sm:text-3xl lg:text-[2.25rem]">
+                <h3 className="text-center font-display text-lg font-extrabold tracking-wide uppercase sm:text-xl md:text-2xl">
                   <span className="text-white">{board.titleWhite} </span>
                   <span className="text-[#007bff]">{board.titleAccent}</span>
                 </h3>
