@@ -8,9 +8,13 @@ export interface BoardWorkItem {
   id: string;
   title: string;
   subtitle: string;
+  companyName?: string;
   description: string;
+  fullDetails?: string;
   image: string;
   imageAlt: string;
+  galleryImages?: string[];
+  liveUrl?: string;
   deliverables: string[];
   tools: string[];
   isPlaceholder: boolean;
@@ -143,9 +147,9 @@ export const navLinks = [
 ];
 
 export const boardFilters: BoardFilter[] = [
-  "Social Media Creatives",
-  "Branding & Logos",
   "Web Development",
+  "Branding & Logos",
+  "Social Media Creatives",
   "SEO & Ads",
 ];
 
@@ -155,45 +159,48 @@ export const boardFilters: BoardFilter[] = [
  */
 export const portfolioBoards: PortfolioBoard[] = [
   {
-    id: "Social Media Creatives",
-    titleWhite: "SOCIAL MEDIA",
-    titleAccent: "CREATIVES",
-    aspectClass: "aspect-[4/5]",
+    id: "Web Development",
+    titleWhite: "WEB DEVELOPMENT",
+    titleAccent: "& UI/UX",
+    aspectClass: "aspect-[4/3]",
     items: [
       {
-        id: "social-poster-01",
-        title: "Campaign Key Visual 01",
-        subtitle: "Editorial Poster Frame",
+        id: "web-showcase-01",
+        title: "Editorial Landing Architecture",
+        subtitle: "Next.js Frontend",
+        companyName: "Studio Flagship",
         description:
-          "Replaceable 4:5 social media creative frame built for high-contrast feed stopping power and brand recall.",
-        image: "/images/boards/social-01.svg",
-        imageAlt: "Social media creative poster placeholder 01",
-        deliverables: ["Key Visual", "Feed Post (4:5)", "Ad Variant"],
-        tools: ["Adobe Photoshop", "Illustrator"],
+          "Replaceable dark-mode landing page concept engineered for clarity, rapid load times, and high-conversion user flows.",
+        image: "/images/boards/web-01.svg",
+        imageAlt: "Modern dark web landing UI placeholder 01",
+        deliverables: ["UI Architecture", "Next.js App", "Motion Transitions"],
+        tools: ["Next.js", "SEO"],
         isPlaceholder: true,
       },
       {
-        id: "social-poster-02",
-        title: "Modular Carousel System",
-        subtitle: "Swiss Grid Campaign",
+        id: "web-showcase-02",
+        title: "Multi-Device Experience",
+        subtitle: "Responsive Web UI",
+        companyName: "Commerce Client",
         description:
-          "Replaceable multi-slide storytelling layout structured for product launches, announcements, and educational carousels.",
-        image: "/images/boards/social-02.svg",
-        imageAlt: "Social media carousel creative placeholder 02",
-        deliverables: ["Carousel System", "Visual Grid", "Typography Rules"],
-        tools: ["Adobe Photoshop", "Canva"],
+          "Replaceable desktop and mobile interface showcase demonstrating cohesive responsive layouts across viewports.",
+        image: "/images/boards/web-02.svg",
+        imageAlt: "Responsive desktop and mobile UI placeholder 02",
+        deliverables: ["Responsive UI", "Mobile-First Flow", "Interactive Cards"],
+        tools: ["Next.js", "WordPress"],
         isPlaceholder: true,
       },
       {
-        id: "social-poster-03",
-        title: "Performance Ad Creative",
-        subtitle: "Meta Ads Visual",
+        id: "web-showcase-03",
+        title: "Analytics & Dashboard UI",
+        subtitle: "Product Interface",
+        companyName: "SaaS Platform",
         description:
-          "Replaceable conversion-focused Meta Ads poster layout pairing bold product framing with crisp callout hierarchy.",
-        image: "/images/boards/social-03.svg",
-        imageAlt: "Social media performance ad placeholder 03",
-        deliverables: ["Meta Ad Creative", "Hook Framing", "Story Adaptations"],
-        tools: ["Adobe Photoshop", "Meta Ads"],
+          "Replaceable clean dark interface component library designed for readability, sharp hierarchy, and structured data views.",
+        image: "/images/boards/web-03.svg",
+        imageAlt: "Dark mode dashboard interface placeholder 03",
+        deliverables: ["Design System", "Component Library", "Frontend Build"],
+        tools: ["Next.js"],
         isPlaceholder: true,
       },
     ],
@@ -208,6 +215,7 @@ export const portfolioBoards: PortfolioBoard[] = [
         id: "brand-identity-01",
         title: "Geometric Monogram Grid",
         subtitle: "Mark Construction",
+        companyName: "RETRO CREATIVE",
         description:
           "Replaceable logo geometry showcase illustrating balanced proportion, grid construction, and scalable icon marks.",
         image: "/images/boards/branding-01.svg",
@@ -220,6 +228,7 @@ export const portfolioBoards: PortfolioBoard[] = [
         id: "brand-identity-02",
         title: "Stationery & Print Suite",
         subtitle: "Brand Collateral",
+        companyName: "Atelier Concept",
         description:
           "Replaceable tactile brand collateral showcase covering business cards, packaging sleeves, and dark-mode finishes.",
         image: "/images/boards/branding-02.svg",
@@ -232,6 +241,7 @@ export const portfolioBoards: PortfolioBoard[] = [
         id: "brand-identity-03",
         title: "Visual Identity Guidelines",
         subtitle: "Typography & Color",
+        companyName: "Identity System",
         description:
           "Replaceable brand book spread defining color palettes, typographic hierarchy, and digital usage rules.",
         image: "/images/boards/branding-03.svg",
@@ -243,45 +253,48 @@ export const portfolioBoards: PortfolioBoard[] = [
     ],
   },
   {
-    id: "Web Development",
-    titleWhite: "WEB DEVELOPMENT",
-    titleAccent: "& UI/UX",
-    aspectClass: "aspect-[4/3]",
+    id: "Social Media Creatives",
+    titleWhite: "SOCIAL MEDIA",
+    titleAccent: "CREATIVES",
+    aspectClass: "aspect-[4/5]",
     items: [
       {
-        id: "web-showcase-01",
-        title: "Editorial Landing Architecture",
-        subtitle: "Next.js Frontend",
+        id: "social-poster-01",
+        title: "Campaign Key Visual 01",
+        subtitle: "Editorial Poster Frame",
+        companyName: "gab.ads",
         description:
-          "Replaceable dark-mode landing page concept engineered for clarity, rapid load times, and high-conversion user flows.",
-        image: "/images/boards/web-01.svg",
-        imageAlt: "Modern dark web landing UI placeholder 01",
-        deliverables: ["UI Architecture", "Next.js App", "Motion Transitions"],
-        tools: ["Next.js", "SEO"],
+          "Replaceable 4:5 social media creative frame built for high-contrast feed stopping power and brand recall.",
+        image: "/images/boards/social-01.svg",
+        imageAlt: "Social media creative poster placeholder 01",
+        deliverables: ["Key Visual", "Feed Post (4:5)", "Ad Variant"],
+        tools: ["Adobe Photoshop", "Illustrator"],
         isPlaceholder: true,
       },
       {
-        id: "web-showcase-02",
-        title: "Multi-Device Experience",
-        subtitle: "Responsive Web UI",
+        id: "social-poster-02",
+        title: "Modular Carousel System",
+        subtitle: "Swiss Grid Campaign",
+        companyName: "RETRO CREATIVE",
         description:
-          "Replaceable desktop and mobile interface showcase demonstrating cohesive responsive layouts across viewports.",
-        image: "/images/boards/web-02.svg",
-        imageAlt: "Responsive desktop and mobile UI placeholder 02",
-        deliverables: ["Responsive UI", "Mobile-First Flow", "Interactive Cards"],
-        tools: ["Next.js", "WordPress"],
+          "Replaceable multi-slide storytelling layout structured for product launches, announcements, and educational carousels.",
+        image: "/images/boards/social-02.svg",
+        imageAlt: "Social media carousel creative placeholder 02",
+        deliverables: ["Carousel System", "Visual Grid", "Typography Rules"],
+        tools: ["Adobe Photoshop", "Canva"],
         isPlaceholder: true,
       },
       {
-        id: "web-showcase-03",
-        title: "Analytics & Dashboard UI",
-        subtitle: "Product Interface",
+        id: "social-poster-03",
+        title: "Performance Ad Creative",
+        subtitle: "Meta Ads Visual",
+        companyName: "gab.ads",
         description:
-          "Replaceable clean dark interface component library designed for readability, sharp hierarchy, and structured data views.",
-        image: "/images/boards/web-03.svg",
-        imageAlt: "Dark mode dashboard interface placeholder 03",
-        deliverables: ["Design System", "Component Library", "Frontend Build"],
-        tools: ["Next.js"],
+          "Replaceable conversion-focused Meta Ads poster layout pairing bold product framing with crisp callout hierarchy.",
+        image: "/images/boards/social-03.svg",
+        imageAlt: "Social media performance ad placeholder 03",
+        deliverables: ["Meta Ad Creative", "Hook Framing", "Story Adaptations"],
+        tools: ["Adobe Photoshop", "Meta Ads"],
         isPlaceholder: true,
       },
     ],
@@ -296,6 +309,7 @@ export const portfolioBoards: PortfolioBoard[] = [
         id: "seo-growth-01",
         title: "Technical & Local SEO",
         subtitle: "Search Architecture",
+        companyName: "Regional Growth",
         description:
           "Replaceable organic search strategy board covering semantic heading structure, schema markup, and regional keyword visibility.",
         image: "/images/boards/seo-01.svg",
@@ -308,6 +322,7 @@ export const portfolioBoards: PortfolioBoard[] = [
         id: "seo-growth-02",
         title: "Meta Ads Creative Testing",
         subtitle: "Paid Social Matrix",
+        companyName: "gab.ads",
         description:
           "Replaceable A/B creative testing showcase pairing strong visual hooks with structured audience segmentation.",
         image: "/images/boards/seo-02.svg",
@@ -320,6 +335,7 @@ export const portfolioBoards: PortfolioBoard[] = [
         id: "seo-growth-03",
         title: "Full-Funnel Growth System",
         subtitle: "Conversion Strategy",
+        companyName: "pmsadique.in",
         description:
           "Replaceable performance marketing architecture connecting search visibility, paid social reach, and landing page conversion.",
         image: "/images/boards/seo-03.svg",

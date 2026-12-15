@@ -136,7 +136,33 @@ interface FirestoreSiteSettingsDoc {
 
 interface FirestoreWorkDoc extends BoardWorkItem {
   boardId: BoardFilter;
+  category?: string;
   order: number;
+}
+
+export function normalizeWorkCategory(rawCategory?: string): BoardFilter {
+  const normalized = (rawCategory ?? "").trim().toLowerCase();
+  if (!normalized) return portfolioBoards[0].id;
+  if (normalized.includes("web") || normalized.includes("ui")) {
+    return "Web Development";
+  }
+  if (normalized.includes("brand") || normalized.includes("logo")) {
+    return "Branding & Logos";
+  }
+  if (normalized.includes("social") || normalized.includes("creative")) {
+    return "Social Media Creatives";
+  }
+  if (
+    normalized.includes("seo") ||
+    normalized.includes("ad") ||
+    normalized.includes("market")
+  ) {
+    return "SEO & Ads";
+  }
+  const exact = portfolioBoards.find(
+    (b) => b.id.trim().toLowerCase() === normalized,
+  );
+  return exact ? exact.id : portfolioBoards[0].id;
 }
 
 interface FirestorePostDoc extends CmsBlogPost {
@@ -461,19 +487,24 @@ async function readFromFirestore(db: Firestore): Promise<CmsState | null> {
       }
       for (const snap of worksSnap.docs) {
         const raw = snap.data() as Partial<FirestoreWorkDoc>;
-        const boardId =
-          raw.boardId && grouped.has(raw.boardId)
-            ? raw.boardId
-            : portfolioBoards[0].id;
+        const boardId = normalizeWorkCategory(raw.boardId ?? raw.category);
         grouped.get(boardId)?.push({
           id: raw.id || snap.id,
           boardId,
           order: typeof raw.order === "number" ? raw.order : 999,
           title: raw.title ?? "Untitled Work",
           subtitle: raw.subtitle ?? "",
+          companyName: raw.companyName ?? "",
           description: raw.description ?? "",
+          fullDetails: raw.fullDetails ?? "",
           image: raw.image ?? "/images/boards/social-01.svg",
           imageAlt: raw.imageAlt ?? raw.title ?? "Portfolio work",
+          galleryImages: Array.isArray(raw.galleryImages)
+            ? raw.galleryImages.filter((url): url is string =>
+                Boolean(url && typeof url === "string"),
+              )
+            : [],
+          liveUrl: raw.liveUrl ?? "",
           deliverables: Array.isArray(raw.deliverables) ? raw.deliverables : [],
           tools: Array.isArray(raw.tools) ? raw.tools : [],
           isPlaceholder: Boolean(raw.isPlaceholder),
@@ -486,9 +517,16 @@ async function readFromFirestore(db: Firestore): Promise<CmsState | null> {
             id: docItem.id,
             title: docItem.title,
             subtitle: docItem.subtitle,
+            companyName: docItem.companyName || undefined,
             description: docItem.description,
+            fullDetails: docItem.fullDetails || undefined,
             image: docItem.image,
             imageAlt: docItem.imageAlt,
+            galleryImages:
+              docItem.galleryImages && docItem.galleryImages.length > 0
+                ? docItem.galleryImages
+                : undefined,
+            liveUrl: docItem.liveUrl || undefined,
             deliverables: docItem.deliverables,
             tools: docItem.tools,
             isPlaceholder: docItem.isPlaceholder,
@@ -634,13 +672,15 @@ async function writeToFirestore(
     const nextWorkIds = new Set<string>();
     let workOrder = 0;
     for (const board of state.boards) {
+      const normalizedBoardId = normalizeWorkCategory(board.id);
       for (const item of board.items) {
         nextWorkIds.add(item.id);
         batch.set(
           doc(db, FIRESTORE_COLLECTIONS.portfolioWorks, item.id),
           stripUndefined({
             ...item,
-            boardId: board.id,
+            boardId: normalizedBoardId,
+            category: normalizedBoardId,
             order: workOrder++,
           }),
         );

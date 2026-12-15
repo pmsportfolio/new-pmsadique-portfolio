@@ -35,6 +35,7 @@ interface WorkEditorState {
   item: BoardWorkItem;
   deliverablesText: string;
   toolsText: string;
+  galleryInputUrl: string;
 }
 
 function createBlankWork(): BoardWorkItem {
@@ -42,9 +43,13 @@ function createBlankWork(): BoardWorkItem {
     id: `work-${Date.now()}`,
     title: "",
     subtitle: "",
+    companyName: "",
     description: "",
-    image: "/images/boards/social-01.svg",
+    fullDetails: "",
+    image: "/images/boards/web-01.svg",
     imageAlt: "",
+    galleryImages: [],
+    liveUrl: "",
     deliverables: [],
     tools: [],
     isPlaceholder: false,
@@ -60,6 +65,7 @@ export function PortfolioManagerPanel({
   const [editor, setEditor] = useState<WorkEditorState | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
 
   const visibleBoards =
     activeBoard === "ALL"
@@ -67,13 +73,14 @@ export function PortfolioManagerPanel({
       : boards.filter((board) => board.id === activeBoard);
 
   function openCreate(defaultBoard?: BoardFilter) {
-    const targetBoard = defaultBoard ?? boards[0]?.id ?? "Social Media Creatives";
+    const targetBoard = defaultBoard ?? boards[0]?.id ?? "Web Development";
     setEditor({
       mode: "create",
       boardId: targetBoard,
       item: createBlankWork(),
       deliverablesText: "",
       toolsText: "",
+      galleryInputUrl: "",
     });
   }
 
@@ -82,9 +89,15 @@ export function PortfolioManagerPanel({
       mode: "edit",
       boardId,
       originalBoardId: boardId,
-      item: { ...item },
+      item: {
+        ...item,
+        galleryImages: Array.isArray(item.galleryImages)
+          ? [...item.galleryImages]
+          : [],
+      },
       deliverablesText: item.deliverables.join(", "),
       toolsText: item.tools.join(", "),
+      galleryInputUrl: "",
     });
   }
 
@@ -124,9 +137,15 @@ export function PortfolioManagerPanel({
       ...editor.item,
       title,
       subtitle: editor.item.subtitle.trim() || editor.boardId,
+      companyName: editor.item.companyName?.trim() || undefined,
       description: editor.item.description.trim(),
+      fullDetails: editor.item.fullDetails?.trim() || undefined,
       image,
       imageAlt,
+      galleryImages: (editor.item.galleryImages ?? [])
+        .map((url) => url.trim())
+        .filter(Boolean),
+      liveUrl: editor.item.liveUrl?.trim() || undefined,
       deliverables: splitCommaList(editor.deliverablesText),
       tools: splitCommaList(editor.toolsText),
     };
@@ -223,6 +242,47 @@ export function PortfolioManagerPanel({
     } finally {
       setUploading(false);
     }
+  }
+
+  async function handleGalleryUpload(file: File | undefined) {
+    if (!file || !editor) return;
+    setUploadingGallery(true);
+    try {
+      const url = await uploadAdminImage(file);
+      setEditor((prev) =>
+        prev
+          ? {
+              ...prev,
+              item: {
+                ...prev.item,
+                galleryImages: [...(prev.item.galleryImages ?? []), url],
+              },
+            }
+          : prev,
+      );
+      onNotify("success", "Gallery image added.");
+    } catch (error) {
+      onNotify(
+        "error",
+        error instanceof Error ? error.message : "Gallery upload failed.",
+      );
+    } finally {
+      setUploadingGallery(false);
+    }
+  }
+
+  function addGalleryUrl() {
+    if (!editor) return;
+    const url = editor.galleryInputUrl.trim();
+    if (!url) return;
+    setEditor({
+      ...editor,
+      galleryInputUrl: "",
+      item: {
+        ...editor.item,
+        galleryImages: [...(editor.item.galleryImages ?? []), url],
+      },
+    });
   }
 
   return (
@@ -345,6 +405,25 @@ export function PortfolioManagerPanel({
             </div>
 
             <div>
+              <label htmlFor="work-company" className={adminLabelClass}>
+                Company / Client Name
+              </label>
+              <input
+                id="work-company"
+                type="text"
+                value={editor.item.companyName ?? ""}
+                onChange={(e) =>
+                  setEditor({
+                    ...editor,
+                    item: { ...editor.item, companyName: e.target.value },
+                  })
+                }
+                placeholder="e.g., RETRO CREATIVE or Client Name"
+                className={adminInputClass}
+              />
+            </div>
+
+            <div>
               <label htmlFor="work-subtitle" className={adminLabelClass}>
                 Subtitle / Tag
               </label>
@@ -359,6 +438,25 @@ export function PortfolioManagerPanel({
                   })
                 }
                 placeholder="e.g., Performance Creative"
+                className={adminInputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="work-live-url" className={adminLabelClass}>
+                Live Project URL (optional)
+              </label>
+              <input
+                id="work-live-url"
+                type="url"
+                value={editor.item.liveUrl ?? ""}
+                onChange={(e) =>
+                  setEditor({
+                    ...editor,
+                    item: { ...editor.item, liveUrl: e.target.value },
+                  })
+                }
+                placeholder="https://example.com"
                 className={adminInputClass}
               />
             </div>
@@ -456,11 +554,11 @@ export function PortfolioManagerPanel({
 
             <div className="md:col-span-2">
               <label htmlFor="work-description" className={adminLabelClass}>
-                Description
+                Short Summary (Deck View)
               </label>
               <textarea
                 id="work-description"
-                rows={3}
+                rows={2}
                 value={editor.item.description}
                 onChange={(e) =>
                   setEditor({
@@ -468,9 +566,108 @@ export function PortfolioManagerPanel({
                     item: { ...editor.item, description: e.target.value },
                   })
                 }
-                placeholder="Concise summary of challenge, execution, and outcome."
+                placeholder="Concise summary shown beside the stacked deck."
                 className={adminInputClass}
               />
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="work-full-details" className={adminLabelClass}>
+                Full Details / Case Study (View More Modal)
+              </label>
+              <textarea
+                id="work-full-details"
+                rows={3}
+                value={editor.item.fullDetails ?? ""}
+                onChange={(e) =>
+                  setEditor({
+                    ...editor,
+                    item: { ...editor.item, fullDetails: e.target.value },
+                  })
+                }
+                placeholder="Extended breakdown, campaign metrics, and creative notes displayed when clicking View More."
+                className={adminInputClass}
+              />
+            </div>
+
+            {/* Extra Company Gallery Images */}
+            <div className="md:col-span-2 rounded-xl border border-white/10 bg-[#05070a] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className={adminLabelClass}>
+                  Extra Gallery Images (for &quot;More from Company&quot; Modal)
+                </span>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#38bdf8]/35 bg-[#007bff]/15 px-3 py-1.5 text-xs font-semibold text-[#38bdf8] hover:bg-[#007bff]/25">
+                  <Upload className="h-3.5 w-3.5" />
+                  {uploadingGallery ? "Uploading..." : "Upload Gallery Image"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    className="hidden"
+                    disabled={uploadingGallery}
+                    onChange={(e) =>
+                      void handleGalleryUpload(e.target.files?.[0])
+                    }
+                  />
+                </label>
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={editor.galleryInputUrl}
+                  onChange={(e) =>
+                    setEditor({ ...editor, galleryInputUrl: e.target.value })
+                  }
+                  placeholder="Paste extra image URL (/images/... or https://...)"
+                  className={adminInputClass}
+                />
+                <button
+                  type="button"
+                  onClick={addGalleryUrl}
+                  className="shrink-0 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-semibold text-white hover:border-[#38bdf8]/40"
+                >
+                  + Add URL
+                </button>
+              </div>
+
+              {(editor.item.galleryImages ?? []).length > 0 && (
+                <div className="grid gap-2 sm:grid-cols-3 pt-1">
+                  {(editor.item.galleryImages ?? []).map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl.slice(0, 32)}-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b1017] p-2"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={imgUrl}
+                        alt={`Gallery ${idx + 1}`}
+                        className="h-12 w-14 shrink-0 rounded object-cover"
+                      />
+                      <span className="truncate text-[11px] text-[#949ba5]">
+                        #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditor({
+                            ...editor,
+                            item: {
+                              ...editor.item,
+                              galleryImages: (
+                                editor.item.galleryImages ?? []
+                              ).filter((_, i) => i !== idx),
+                            },
+                          })
+                        }
+                        aria-label={`Remove gallery image ${idx + 1}`}
+                        className="rounded-md bg-red-500/15 p-1.5 text-red-300 hover:bg-red-500/25"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
@@ -577,11 +774,19 @@ export function PortfolioManagerPanel({
                     </div>
 
                     <div className="flex flex-1 flex-col p-4">
+                      {item.companyName ? (
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                          {item.companyName}
+                        </p>
+                      ) : null}
                       <h4 className="text-sm font-semibold text-white">
                         {item.title}
                       </h4>
-                      <p className="mt-0.5 text-xs text-[#38bdf8]">
+                      <p className="mt-0.5 text-xs text-zinc-400">
                         {item.subtitle}
+                        {item.galleryImages && item.galleryImages.length > 0
+                          ? ` · +${item.galleryImages.length} gallery`
+                          : ""}
                       </p>
                       <p className="mt-2 line-clamp-2 text-xs text-[#949ba5]">
                         {item.description}

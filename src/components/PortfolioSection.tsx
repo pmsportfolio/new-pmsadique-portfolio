@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Expand, Layers, X } from "lucide-react";
+import { ArrowUpRight, Layers, X } from "lucide-react";
 import {
-  boardFilters,
   portfolioBoards,
-  type BoardFilter,
   type BoardWorkItem,
   type PortfolioBoard,
 } from "@/data/portfolio";
@@ -19,43 +16,207 @@ interface PortfolioSectionProps {
   boards?: PortfolioBoard[];
 }
 
+export interface ShowcaseWorkItem {
+  id: string;
+  category: string;
+  companyName: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  mainImage: string;
+  imageAlt: string;
+  galleryImages: string[];
+  fullDetails?: string;
+  liveUrl?: string;
+  deliverables: string[];
+  tools: string[];
+  order: number;
+}
+
+const normalizeCategory = (val: string) => val.trim().toLowerCase();
+
+function flattenBoardsToShowcase(boards: PortfolioBoard[]): {
+  categories: string[];
+  works: ShowcaseWorkItem[];
+} {
+  const categories = boards.map((b) => b.id);
+  const works: ShowcaseWorkItem[] = [];
+  let seq = 0;
+
+  for (const board of boards) {
+    for (const item of board.items) {
+      works.push({
+        id: item.id,
+        category: board.id,
+        companyName: item.companyName?.trim() || item.subtitle || board.id,
+        title: item.title,
+        subtitle: item.subtitle,
+        summary: item.description,
+        mainImage: item.image,
+        imageAlt: item.imageAlt || `${item.title} preview`,
+        galleryImages: Array.isArray(item.galleryImages)
+          ? item.galleryImages.filter(Boolean)
+          : [],
+        fullDetails: item.fullDetails,
+        liveUrl: item.liveUrl,
+        deliverables: item.deliverables ?? [],
+        tools: item.tools ?? [],
+        order: seq++,
+      });
+    }
+  }
+
+  return { categories, works };
+}
+
 export function PortfolioSection({
   showViewAllLink = false,
   boards = portfolioBoards,
 }: PortfolioSectionProps) {
-  const [selectedFilter, setSelectedFilter] = useState<BoardFilter>(
-    "Social Media Creatives"
+  const { categories, works } = useMemo(
+    () => flattenBoardsToShowcase(boards),
+    [boards],
   );
-  const [activeLightbox, setActiveLightbox] = useState<{
-    item: BoardWorkItem;
-    boardTitle: string;
-  } | null>(null);
 
-  const visibleBoards: PortfolioBoard[] = boards.filter(
-    (board) => board.id === selectedFilter
+  const [activeCatIndex, setActiveCatIndex] = useState(0);
+  const [activeItemIndex, setActiveItemIndex] = useState(0);
+  const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
+  const [selectedWorkModal, setSelectedWorkModal] =
+    useState<ShowcaseWorkItem | null>(null);
+
+  const bannerTimerRef = useRef<number | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
+
+  // Auto-calculated works per category directly from Firestore items
+  const worksByCategory = useMemo(() => {
+    return categories.map((cat) => ({
+      category: cat,
+      items: works
+        .filter((w) => normalizeCategory(w.category) === normalizeCategory(cat))
+        .sort((a, b) => a.order - b.order),
+    }));
+  }, [categories, works]);
+
+  const safeCatIndex =
+    activeCatIndex >= 0 && activeCatIndex < worksByCategory.length
+      ? activeCatIndex
+      : 0;
+  const currentGroup = worksByCategory[safeCatIndex] || {
+    category: categories[0] || "",
+    items: [],
+  };
+  const currentItems = currentGroup.items;
+  const totalInCategory = currentItems.length;
+  const safeItemIndex =
+    totalInCategory > 0
+      ? Math.min(Math.max(0, activeItemIndex), totalInCategory - 1)
+      : 0;
+  const activeWork: ShowcaseWorkItem | null =
+    currentItems[safeItemIndex] || null;
+
+  // Fill ratio (0 to 1) — visual fill ONLY, zero % text shown
+  const fillRatio =
+    totalInCategory > 0 ? (safeItemIndex + 1) / totalInCategory : 0;
+
+  const triggerCategoryTransition = useCallback(
+    (nextCatIdx: number, nextItemIdx: number) => {
+      if (bannerTimerRef.current !== null) {
+        window.clearTimeout(bannerTimerRef.current);
+      }
+      const nextCatName = worksByCategory[nextCatIdx]?.category || "";
+      setActiveCatIndex(nextCatIdx);
+      setActiveItemIndex(nextItemIdx);
+      setTransitionBanner(nextCatName);
+      bannerTimerRef.current = window.setTimeout(() => {
+        setTransitionBanner(null);
+        bannerTimerRef.current = null;
+      }, 1200);
+    },
+    [worksByCategory],
   );
 
   useEffect(() => {
-    if (!activeLightbox) return;
+    return () => {
+      if (bannerTimerRef.current !== null) {
+        window.clearTimeout(bannerTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Manual Next (never auto-advances)
+  const handleNext = useCallback(() => {
+    if (worksByCategory.length === 0) return;
+    if (totalInCategory > 0 && safeItemIndex + 1 < totalInCategory) {
+      setActiveItemIndex(safeItemIndex + 1);
+    } else {
+      const nextCatIdx = (safeCatIndex + 1) % worksByCategory.length;
+      triggerCategoryTransition(nextCatIdx, 0);
+    }
+  }, [
+    safeCatIndex,
+    safeItemIndex,
+    totalInCategory,
+    triggerCategoryTransition,
+    worksByCategory.length,
+  ]);
+
+  // Manual Prev
+  const handlePrev = useCallback(() => {
+    if (worksByCategory.length === 0) return;
+    if (safeItemIndex > 0) {
+      setActiveItemIndex(safeItemIndex - 1);
+    } else {
+      const prevCatIdx =
+        (safeCatIndex - 1 + worksByCategory.length) % worksByCategory.length;
+      const prevLen = worksByCategory[prevCatIdx]?.items.length || 1;
+      triggerCategoryTransition(prevCatIdx, Math.max(0, prevLen - 1));
+    }
+  }, [
+    safeCatIndex,
+    safeItemIndex,
+    triggerCategoryTransition,
+    worksByCategory,
+  ]);
+
+  // Close modal with Escape key
+  useEffect(() => {
+    if (!selectedWorkModal) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setActiveLightbox(null);
+        setSelectedWorkModal(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeLightbox]);
+  }, [selectedWorkModal]);
+
+  // Circular SVG ring math (visual fill only, zero percentage text)
+  const radius = 16;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference * (1 - fillRatio);
+
+  const hasExtendedDetails = Boolean(
+    activeWork &&
+      (activeWork.galleryImages.length > 0 ||
+        activeWork.fullDetails?.trim() ||
+        activeWork.liveUrl?.trim() ||
+        activeWork.deliverables.length > 0 ||
+        activeWork.tools.length > 0),
+  );
+
+  const paddedStep = String(safeItemIndex + 1).padStart(2, "0");
+  const paddedTotal = String(totalInCategory).padStart(2, "0");
 
   return (
     <section
       id="works"
       aria-labelledby="works-heading"
-      className="relative border-t border-white/[0.06] bg-[#000000] py-24 sm:py-32"
+      className="relative border-t border-white/[0.06] bg-[#050505] px-4 py-20 text-white sm:px-6 lg:px-8"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        {/* Top Centered Section Header & Filter Tabs */}
+      <div className="mx-auto max-w-6xl">
+        {/* Top Header */}
         <Reveal className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#060709] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.24em] text-[#949ba5] uppercase">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#090c12] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.24em] text-[#949ba5] uppercase">
             <span className="h-1.5 w-1.5 rounded-full bg-[#007bff]" />
             SELECTED WORKS
           </span>
@@ -68,140 +229,279 @@ export function PortfolioSection({
           </h2>
 
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#949ba5] sm:text-base">
-            Replaceable studio presentation frames across social media
-            creatives, branding, web engineering, and growth campaigns.
+            Step through selected client work across web engineering, branding,
+            social media creatives, and search growth campaigns.
           </p>
-
-          {/* Category Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label="Filter portfolio showcase boards"
-            className="mt-9 inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-white/[0.08] bg-[#060709] p-1.5"
-          >
-            {boardFilters.map((filter) => {
-              const isSelected = selectedFilter === filter;
-              return (
-                <button
-                  key={filter}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedFilter(filter)}
-                  className={`relative rounded-xl px-4 py-2 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff] sm:text-sm ${
-                    isSelected
-                      ? "text-white"
-                      : "text-[#949ba5] hover:text-white"
-                  }`}
-                >
-                  {isSelected ? (
-                    <motion.span
-                      layoutId="works-filter-pill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 30,
-                      }}
-                      className="absolute inset-0 z-0 rounded-xl bg-[#007bff] shadow-[0_0_20px_rgba(0,123,255,0.4)]"
-                    />
-                  ) : null}
-                  <span className="relative z-10">{filter}</span>
-                </button>
-              );
-            })}
-          </div>
         </Reveal>
 
-        {/* Framed Presentation Boards */}
-        <div className="mt-16 space-y-16 sm:space-y-24">
-          <AnimatePresence mode="popLayout">
-            {visibleBoards.map((board) => (
-              <motion.div
-                layout
-                key={board.id}
-                initial={{ opacity: 0, y: 26 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 14 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col items-center"
+        {/* Category Toggle Tabs with Dynamic Auto Count */}
+        <div
+          role="tablist"
+          aria-label="Filter portfolio works by category"
+          className="mt-9 flex flex-wrap items-center justify-center gap-2"
+        >
+          {worksByCategory.map((group, idx) => {
+            const isActive = idx === safeCatIndex;
+            return (
+              <button
+                key={group.category}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  if (bannerTimerRef.current !== null) {
+                    window.clearTimeout(bannerTimerRef.current);
+                    bannerTimerRef.current = null;
+                  }
+                  setTransitionBanner(null);
+                  setActiveCatIndex(idx);
+                  setActiveItemIndex(0);
+                }}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-all sm:text-sm ${
+                  isActive
+                    ? "border-[#007bff] bg-[#007bff] text-white shadow-[0_0_24px_rgba(0,123,255,0.35)]"
+                    : "border-white/10 bg-[#090c12] text-zinc-400 hover:border-white/25 hover:text-white"
+                }`}
               >
-                {/* Bold Uppercase Two-Tone Board Title */}
-                <h3 className="text-center font-display text-lg font-extrabold tracking-wide uppercase sm:text-xl md:text-2xl">
-                  <span className="text-white">{board.titleWhite} </span>
-                  <span className="text-[#007bff]">{board.titleAccent}</span>
-                </h3>
-
-                {/* Framed Showcase Container (1px solid rgba(56, 189, 248, 0.25) + soft ambient glow) */}
-                <div
-                  style={{
-                    border: "1px solid rgba(56, 189, 248, 0.25)",
-                  }}
-                  className="relative mt-7 w-full overflow-hidden rounded-[2rem] bg-[#050608]/95 p-5 shadow-[0_0_50px_rgba(0,123,255,0.03)] sm:p-8 lg:p-10"
+                <span>{group.category}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    isActive
+                      ? "bg-black/25 text-white"
+                      : "bg-white/5 text-zinc-300"
+                  }`}
                 >
-                  {/* Soft ambient radial backlight inside frame */}
+                  {group.items.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Category Heading + 0-to-Total Line Indicator (No % Text) */}
+        <div className="mx-auto mt-8 max-w-xl">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-base font-bold tracking-wider text-white uppercase sm:text-lg">
+              {currentGroup.category}
+            </h3>
+            <span className="font-mono text-xs text-zinc-400">
+              {totalInCategory > 0
+                ? `${safeItemIndex + 1} / ${totalInCategory}`
+                : "0 / 0"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] font-semibold text-zinc-400">
+              0
+            </span>
+            <div
+              aria-hidden="true"
+              className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"
+            >
+              <div
+                className="h-full rounded-full bg-[#007bff] transition-all duration-300 ease-out"
+                style={{ width: `${fillRatio * 100}%` }}
+              />
+            </div>
+            <span className="font-mono text-[11px] font-semibold text-[#3b82f6]">
+              {totalInCategory}
+            </span>
+          </div>
+        </div>
+
+        {/* Main Presentation Frame */}
+        <div
+          tabIndex={0}
+          aria-label="Portfolio showcase deck"
+          onKeyDown={(e) => {
+            if (selectedWorkModal) return;
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              handleNext();
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              handlePrev();
+            }
+          }}
+          className="relative mt-10 overflow-hidden rounded-3xl border border-white/10 bg-[#090c12] p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007bff]/50 sm:p-10"
+        >
+          {/* Brief Category Transition Flash Banner */}
+          {transitionBanner ? (
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#050505]/92 backdrop-blur-md transition-opacity duration-300">
+              <span className="mb-2 text-[11px] tracking-[0.25em] text-[#3b82f6] uppercase">
+                Entering Category
+              </span>
+              <h4 className="px-4 text-center text-2xl font-bold tracking-wider text-white uppercase sm:text-4xl">
+                {transitionBanner}
+              </h4>
+            </div>
+          ) : null}
+
+          {activeWork ? (
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              {/* Left: Company & Work Details + Circular Fill Ring + View More */}
+              <div className="space-y-5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[11px] font-semibold tracking-widest text-[#3b82f6] uppercase">
+                        {activeWork.companyName}
+                      </p>
+                      <span className="rounded-full border border-white/10 bg-[#05070a] px-2.5 py-0.5 text-[10px] font-medium text-zinc-300">
+                        {activeWork.category}
+                      </span>
+                    </div>
+                    <h4 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
+                      {activeWork.title}
+                    </h4>
+                  </div>
+
+                  {/* Circular Fill Ring (Visual Fill Only, Zero % Text) */}
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-28 left-1/2 h-64 w-3/4 -translate-x-1/2 rounded-full bg-[#007bff]/[0.035] blur-[120px]"
-                  />
-
-                  <div className="relative grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-7">
-                    {board.items.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() =>
-                          setActiveLightbox({
-                            item,
-                            boardTitle: `${board.titleWhite} ${board.titleAccent}`,
-                          })
-                        }
-                        aria-label={`Open ${item.title} preview`}
-                        className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060709] text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#38bdf8]/45 hover:shadow-[0_20px_42px_rgba(0,123,255,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007bff]"
-                      >
-                        {/* Clean Equal-Aspect Artwork Frame */}
-                        <div
-                          className={`relative ${board.aspectClass} w-full overflow-hidden bg-[#000000]`}
-                        >
-                          <Image
-                            src={item.image}
-                            alt={item.imageAlt}
-                            fill
-                            unoptimized={item.image.startsWith("data:")}
-                            sizes="(max-width: 768px) 100vw, 30vw"
-                            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                          />
-
-                          {/* Subtle bottom gradient + hover expand affordance */}
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070a]/95 via-[#05070a]/45 to-transparent"
-                          />
-
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#000000]/80 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100"
-                          >
-                            <Expand className="h-4 w-4 text-[#38bdf8]" />
-                          </span>
-
-                          {/* Minimal Bottom Title Overlay */}
-                          <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2">
-                            <div>
-                              <p className="font-display text-sm font-bold text-white sm:text-base">
-                                {item.title}
-                              </p>
-                              <p className="font-mono text-[11px] text-[#949ba5]">
-                                {item.subtitle}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-                    ))}
+                    aria-label={`Item ${safeItemIndex + 1} of ${totalInCategory}`}
+                    className="relative flex h-12 w-12 shrink-0 items-center justify-center"
+                  >
+                    <svg className="h-12 w-12 -rotate-90" viewBox="0 0 40 40">
+                      <circle
+                        cx="20"
+                        cy="20"
+                        r={radius}
+                        stroke="rgba(255,255,255,0.12)"
+                        strokeWidth="3"
+                        fill="transparent"
+                      />
+                      <circle
+                        cx="20"
+                        cy="20"
+                        r={radius}
+                        stroke="#007bff"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        fill="transparent"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={strokeDashoffset}
+                        className="transition-all duration-300 ease-out"
+                      />
+                    </svg>
+                    <span className="absolute font-mono text-[10px] font-bold text-zinc-200">
+                      {paddedStep}/{paddedTotal}
+                    </span>
                   </div>
                 </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
+
+                <p className="text-sm leading-relaxed text-zinc-400">
+                  {activeWork.summary}
+                </p>
+
+                {/* Action Row: Prev / Next + View More */}
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    className="rounded-xl border border-white/15 bg-[#05070a] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-white/10"
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="rounded-xl bg-[#007bff] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0069d9]"
+                  >
+                    Next →
+                  </button>
+                  {hasExtendedDetails ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedWorkModal(activeWork)}
+                      className="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-zinc-200 transition hover:border-[#3b82f6]/50 hover:bg-white/10 hover:text-white"
+                    >
+                      {activeWork.galleryImages.length > 0
+                        ? `More from ${activeWork.companyName}`
+                        : "View More Details"}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Right: Stacked Cards Deck */}
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={`Next work from ${activeWork.title}`}
+                onClick={handleNext}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleNext();
+                  }
+                }}
+                onTouchStart={(e) => {
+                  touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  const startX = touchStartXRef.current;
+                  const endX = e.changedTouches[0]?.clientX ?? null;
+                  touchStartXRef.current = null;
+                  if (startX === null || endX === null) return;
+                  const delta = startX - endX;
+                  if (delta > 45) {
+                    handleNext();
+                  } else if (delta < -45) {
+                    handlePrev();
+                  }
+                }}
+                className="relative flex min-h-[300px] cursor-pointer items-center justify-center select-none focus:outline-none sm:min-h-[350px] lg:col-span-7"
+              >
+                {/* Layered Cards Behind */}
+                {totalInCategory > 2 ? (
+                  <div
+                    aria-hidden="true"
+                    className="absolute aspect-[4/3] w-full max-w-[390px] translate-x-6 -translate-y-4 rotate-3 rounded-2xl border border-[#3b82f6]/25 bg-[#0c1018] opacity-65 transition-all duration-500"
+                  />
+                ) : null}
+                {totalInCategory > 1 ? (
+                  <div
+                    aria-hidden="true"
+                    className="absolute aspect-[4/3] w-full max-w-[390px] translate-x-3 -translate-y-2 rotate-1.5 rounded-2xl border border-white/15 bg-[#101622] opacity-85 transition-all duration-500"
+                  />
+                ) : null}
+
+                {/* Front Active Card */}
+                <div className="relative z-10 aspect-[4/3] w-full max-w-[390px] overflow-hidden rounded-2xl border border-white/20 bg-[#05070a] shadow-2xl transition-all duration-500 hover:border-[#3b82f6]/50">
+                  <Image
+                    src={activeWork.mainImage}
+                    alt={activeWork.imageAlt}
+                    fill
+                    unoptimized={activeWork.mainImage.startsWith("data:")}
+                    sizes="(max-width: 1024px) 100vw, 390px"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent p-4">
+                    <div className="flex items-end justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-semibold tracking-wider text-[#3b82f6] uppercase">
+                          {activeWork.companyName}
+                        </p>
+                        <p className="text-sm font-semibold text-white">
+                          {activeWork.title}
+                        </p>
+                      </div>
+                      {activeWork.galleryImages.length > 0 ? (
+                        <span className="rounded-full border border-white/15 bg-[#05070a]/85 px-2.5 py-0.5 font-mono text-[10px] text-zinc-200">
+                          +{activeWork.galleryImages.length} more
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="py-12 text-center text-sm text-zinc-400">
+              No works added in this category yet.
+            </div>
+          )}
         </div>
 
         {showViewAllLink ? (
@@ -220,71 +520,74 @@ export function PortfolioSection({
         ) : null}
       </div>
 
-      {/* Lightbox Preview Modal */}
-      <AnimatePresence>
-        {activeLightbox ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveLightbox(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+      {/* View More Company Details & Gallery Modal */}
+      {selectedWorkModal ? (
+        <div
+          onClick={() => setSelectedWorkModal(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="work-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88vh] w-full max-w-3xl space-y-6 overflow-y-auto rounded-2xl border border-white/15 bg-[#090c12] p-6 shadow-2xl sm:p-8"
           >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="lightbox-project-title"
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#060709] shadow-2xl"
-            >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold tracking-widest text-[#3b82f6] uppercase">
+                  {selectedWorkModal.companyName} · {selectedWorkModal.category}
+                </p>
+                <h3
+                  id="work-modal-title"
+                  className="mt-1 text-2xl font-bold text-white"
+                >
+                  {selectedWorkModal.title}
+                </h3>
+              </div>
               <button
                 type="button"
-                onClick={() => setActiveLightbox(null)}
-                aria-label="Close artwork preview"
-                className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#000000]/90 text-white transition-colors hover:border-[#007bff] hover:bg-[#007bff]"
+                onClick={() => setSelectedWorkModal(null)}
+                aria-label="Close project details"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <span>Close</span>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
+            </div>
 
-              <div className="relative aspect-[16/10] w-full bg-[#000000]">
-                <Image
-                  src={activeLightbox.item.image}
-                  alt={activeLightbox.item.imageAlt}
-                  fill
-                  unoptimized={activeLightbox.item.image.startsWith("data:")}
-                  sizes="(max-width: 768px) 100vw, 672px"
-                  className="object-contain p-4"
-                />
-              </div>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-300">
+              {selectedWorkModal.fullDetails?.trim() ||
+                selectedWorkModal.summary}
+            </p>
 
-              <div className="p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="rounded-full bg-[#007bff]/15 px-3 py-1 font-mono text-xs font-medium text-[#38bdf8]">
-                    {activeLightbox.boardTitle}
-                  </span>
-                  {activeLightbox.item.isPlaceholder ? (
-                    <span className="rounded-full border border-white/10 px-3 py-1 font-mono text-xs text-[#949ba5]">
-                      Replaceable Frame
-                    </span>
-                  ) : null}
-                </div>
-
-                <h3
-                  id="lightbox-project-title"
-                  className="mt-4 font-display text-2xl font-bold text-white sm:text-3xl"
+            {/* Gallery Images (Cover + Extra Company Shots) */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {[
+                selectedWorkModal.mainImage,
+                ...selectedWorkModal.galleryImages,
+              ].map((img, index) => (
+                <div
+                  key={`${selectedWorkModal.id}-gal-${index}`}
+                  className="relative h-56 overflow-hidden rounded-xl border border-white/10 bg-[#05070a]"
                 >
-                  {activeLightbox.item.title}
-                </h3>
+                  <Image
+                    src={img}
+                    alt={`${selectedWorkModal.companyName} work ${index + 1}`}
+                    fill
+                    unoptimized={img.startsWith("data:")}
+                    sizes="(max-width: 768px) 100vw, 360px"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
 
-                <p className="mt-3 text-base leading-relaxed text-[#949ba5]">
-                  {activeLightbox.item.description}
-                </p>
-
-                <div className="mt-6 grid grid-cols-1 gap-5 rounded-2xl border border-white/[0.08] bg-[#000000] p-5 sm:grid-cols-2">
+            {/* Deliverables & Tools Breakdown */}
+            {selectedWorkModal.deliverables.length > 0 ||
+            selectedWorkModal.tools.length > 0 ? (
+              <div className="grid grid-cols-1 gap-5 rounded-2xl border border-white/[0.08] bg-[#05070a] p-5 sm:grid-cols-2">
+                {selectedWorkModal.deliverables.length > 0 ? (
                   <div>
                     <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-[#949ba5] uppercase">
                       <Layers
@@ -294,50 +597,67 @@ export function PortfolioSection({
                       Deliverables
                     </p>
                     <ul className="mt-2.5 space-y-1.5 text-sm text-white">
-                      {activeLightbox.item.deliverables.map((item) => (
+                      {selectedWorkModal.deliverables.map((item) => (
                         <li key={item}>· {item}</li>
                       ))}
                     </ul>
                   </div>
+                ) : null}
+
+                {selectedWorkModal.tools.length > 0 ? (
                   <div>
                     <p className="font-mono text-[11px] tracking-wider text-[#949ba5] uppercase">
                       Tools &amp; Stack
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-2">
-                      {activeLightbox.item.tools.map((tool) => (
+                      {selectedWorkModal.tools.map((tool) => (
                         <span
                           key={tool}
-                          className="rounded-lg border border-white/10 bg-[#060709] px-3 py-1 font-mono text-xs text-white"
+                          className="rounded-lg border border-white/10 bg-[#090c12] px-3 py-1 font-mono text-xs text-white"
                         >
                           {tool}
                         </span>
                       ))}
                     </div>
                   </div>
-                </div>
-
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-                  <Link
-                    href="/contact"
-                    onClick={() => setActiveLightbox(null)}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#007bff] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a88ff]"
-                  >
-                    <span>Request Similar Work</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setActiveLightbox(null)}
-                    className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-[#949ba5] transition-colors hover:text-white"
-                  >
-                    Close
-                  </button>
-                </div>
+                ) : null}
               </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            ) : null}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3">
+                {selectedWorkModal.liveUrl?.trim() ? (
+                  <a
+                    href={selectedWorkModal.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#007bff] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0069d9]"
+                  >
+                    Visit Live Project ↗
+                  </a>
+                ) : null}
+                <Link
+                  href="/contact"
+                  onClick={() => setSelectedWorkModal(null)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/10"
+                >
+                  <span>Request Similar Work</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedWorkModal(null)}
+                className="rounded-xl border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:text-white"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
+
+export type { BoardWorkItem };
