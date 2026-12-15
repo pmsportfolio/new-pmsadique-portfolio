@@ -93,7 +93,9 @@ export interface AboutSectionConfig {
   photoUrl: string;
   photoAlt: string;
   showStatusBadge: boolean;
+  floatingBadgeValue: string;
   statusBadgeText: string;
+  floatingBadgeSubtitle: string;
   name: string;
   domainTag: string;
   roleSubtitle: string;
@@ -102,6 +104,9 @@ export interface AboutSectionConfig {
   headline: string;
   paragraphs: string[];
   statusBoxes: AboutKeyValueItem[];
+  ctaText: string;
+  ctaHref: string;
+  locationNote: string;
   pillars: AboutPillarItem[];
 }
 
@@ -165,43 +170,43 @@ export function createDefaultAboutSection(
   agencies?: AgencyExperience[],
 ): AboutSectionConfig {
   const activeAgencies = agencies ?? agencyExperience;
+  const fullName = siteInfo?.fullName ?? siteConfig.fullName;
   return {
     photoUrl: siteInfo?.heroImage ?? siteConfig.heroImage,
-    photoAlt: siteInfo?.heroImageAlt ?? siteConfig.heroImageAlt,
+    photoAlt: siteInfo?.heroImageAlt ?? fullName,
     showStatusBadge: true,
-    statusBadgeText: "Available for Projects",
-    name: siteInfo?.fullName ?? siteConfig.fullName,
+    floatingBadgeValue: "2+",
+    statusBadgeText: "Years Experience",
+    floatingBadgeSubtitle: "Design · Web · Growth",
+    name: fullName,
     domainTag: siteInfo?.domain ?? siteConfig.domain,
     roleSubtitle: siteInfo?.roleTitle ?? siteConfig.roleTitle,
-    metaRows: [
-      {
-        id: "meta-studios",
-        label: "Studios",
-        value: activeAgencies.map((a) => a.name).join(" · "),
-      },
-      {
-        id: "meta-base",
-        label: "Base",
-        value: siteInfo?.location ?? siteConfig.contact.location,
-      },
+    metaRows: [],
+    eyebrow: "About Me",
+    headline: `I’m ${fullName}`,
+    paragraphs: [
+      `Based in Manjeri, Malappuram, Kerala, I craft visual systems, responsive websites, motion assets, and performance-driven digital growth through ${activeAgencies.map((a) => a.name).join(", ")}, and ${siteInfo?.domain ?? siteConfig.domain}.`,
     ],
-    eyebrow: "FULL PROFILE · ABOUT",
-    headline: siteInfo?.aboutHeading ?? aboutContent.heading,
-    paragraphs: siteInfo?.aboutParagraphs
-      ? [...siteInfo.aboutParagraphs]
-      : [...aboutContent.paragraphs],
     statusBoxes: [
       {
-        id: "stat-availability",
-        label: "Availability",
-        value: siteInfo?.availability ?? siteConfig.contact.availability,
+        id: "stat-projects",
+        value: "50+",
+        label: "Projects & Assets",
       },
       {
-        id: "stat-location",
-        label: "Location",
-        value: siteInfo?.location ?? siteConfig.contact.location,
+        id: "stat-studios",
+        value: String(activeAgencies.length || 2),
+        label: "Creative Studios",
+      },
+      {
+        id: "stat-focus",
+        value: "100%",
+        label: "Client Focus",
       },
     ],
+    ctaText: "Let’s Work Together",
+    ctaHref: "/contact",
+    locationNote: "Manjeri, Kerala · Available Worldwide",
     pillars: aboutContent.pillars.map((pillar, index) => ({
       id: `pillar-${index + 1}`,
       icon: PILLAR_SYMBOLS[index % PILLAR_SYMBOLS.length],
@@ -295,6 +300,9 @@ function mergeWithDefaults(partial: Partial<CmsState> | null): CmsState {
     mergedAgencies,
   );
   const incomingAbout = partial.aboutSection;
+  const isLegacyAboutSchema =
+    Boolean(incomingAbout) &&
+    incomingAbout?.floatingBadgeValue === undefined;
 
   const mergedAboutSection: AboutSectionConfig = incomingAbout
     ? {
@@ -304,22 +312,48 @@ function mergeWithDefaults(partial: Partial<CmsState> | null): CmsState {
           typeof incomingAbout.showStatusBadge === "boolean"
             ? incomingAbout.showStatusBadge
             : fallbackAbout.showStatusBadge,
+        floatingBadgeValue:
+          incomingAbout.floatingBadgeValue ?? fallbackAbout.floatingBadgeValue,
         statusBadgeText:
-          incomingAbout.statusBadgeText ?? fallbackAbout.statusBadgeText,
+          isLegacyAboutSchema &&
+          incomingAbout.statusBadgeText === "Available for Projects"
+            ? fallbackAbout.statusBadgeText
+            : incomingAbout.statusBadgeText ?? fallbackAbout.statusBadgeText,
+        floatingBadgeSubtitle:
+          incomingAbout.floatingBadgeSubtitle ??
+          fallbackAbout.floatingBadgeSubtitle,
         name: incomingAbout.name ?? fallbackAbout.name,
         domainTag: incomingAbout.domainTag ?? fallbackAbout.domainTag,
         roleSubtitle: incomingAbout.roleSubtitle ?? fallbackAbout.roleSubtitle,
-        metaRows: Array.isArray(incomingAbout.metaRows)
-          ? incomingAbout.metaRows
-          : fallbackAbout.metaRows,
-        eyebrow: incomingAbout.eyebrow ?? fallbackAbout.eyebrow,
-        headline: incomingAbout.headline ?? fallbackAbout.headline,
+        metaRows: isLegacyAboutSchema
+          ? fallbackAbout.metaRows
+          : Array.isArray(incomingAbout.metaRows)
+            ? incomingAbout.metaRows
+            : fallbackAbout.metaRows,
+        eyebrow:
+          isLegacyAboutSchema &&
+          incomingAbout.eyebrow === "FULL PROFILE · ABOUT"
+            ? fallbackAbout.eyebrow
+            : incomingAbout.eyebrow ?? fallbackAbout.eyebrow,
+        headline:
+          isLegacyAboutSchema &&
+          incomingAbout.headline === aboutContent.heading
+            ? fallbackAbout.headline
+            : incomingAbout.headline ?? fallbackAbout.headline,
         paragraphs: Array.isArray(incomingAbout.paragraphs)
           ? incomingAbout.paragraphs
           : fallbackAbout.paragraphs,
-        statusBoxes: Array.isArray(incomingAbout.statusBoxes)
-          ? incomingAbout.statusBoxes
-          : fallbackAbout.statusBoxes,
+        statusBoxes:
+          isLegacyAboutSchema &&
+          Array.isArray(incomingAbout.statusBoxes) &&
+          incomingAbout.statusBoxes.some((b) => b.id === "stat-availability")
+            ? fallbackAbout.statusBoxes
+            : Array.isArray(incomingAbout.statusBoxes)
+              ? incomingAbout.statusBoxes
+              : fallbackAbout.statusBoxes,
+        ctaText: incomingAbout.ctaText ?? fallbackAbout.ctaText,
+        ctaHref: incomingAbout.ctaHref ?? fallbackAbout.ctaHref,
+        locationNote: incomingAbout.locationNote ?? fallbackAbout.locationNote,
         pillars: Array.isArray(incomingAbout.pillars)
           ? incomingAbout.pillars
           : fallbackAbout.pillars,

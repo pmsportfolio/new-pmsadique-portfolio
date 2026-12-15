@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Building2 } from "lucide-react";
 import {
   aboutContent,
@@ -26,59 +27,51 @@ export function AboutSection({
   agencies?: AgencyExperience[];
 }) {
   const activeAgencies = agencies ?? agencyExperience;
+  const fullName =
+    aboutSection?.name ?? siteInfo?.fullName ?? siteConfig.fullName;
 
   const photoUrl =
     aboutSection?.photoUrl ?? siteInfo?.heroImage ?? siteConfig.heroImage;
   const photoAlt =
-    aboutSection?.photoAlt ??
-    siteInfo?.heroImageAlt ??
-    "Muhammed Sadique — Creative Designer, Web Developer & Digital Marketer";
+    aboutSection?.photoAlt ?? siteInfo?.heroImageAlt ?? fullName;
   const showStatusBadge = aboutSection?.showStatusBadge ?? true;
+  const floatingBadgeValue = aboutSection?.floatingBadgeValue ?? "2+";
   const statusBadgeText =
-    aboutSection?.statusBadgeText ?? "Available for Projects";
-  const displayName =
-    aboutSection?.name ?? siteInfo?.fullName ?? siteConfig.fullName;
-  const domainTag =
-    aboutSection?.domainTag ?? siteInfo?.domain ?? siteConfig.domain;
+    aboutSection?.statusBadgeText ?? "Years Experience";
+  const floatingBadgeSubtitle =
+    aboutSection?.floatingBadgeSubtitle ?? "Design · Web · Growth";
+
   const roleSubtitle =
     aboutSection?.roleSubtitle ?? siteInfo?.roleTitle ?? siteConfig.roleTitle;
-  const eyebrow = aboutSection?.eyebrow ?? "FULL PROFILE · ABOUT";
-  const headline =
-    aboutSection?.headline ?? siteInfo?.aboutHeading ?? aboutContent.heading;
+  const eyebrow = aboutSection?.eyebrow ?? "About Me";
+  const headline = aboutSection?.headline ?? `I’m ${fullName}`;
 
-  const metaRows = (
-    aboutSection?.metaRows ?? [
-      {
-        id: "meta-studios",
-        label: "Studios",
-        value: activeAgencies.map((a) => a.name).join(" · "),
-      },
-      {
-        id: "meta-base",
-        label: "Base",
-        value: siteInfo?.location ?? siteConfig.contact.location,
-      },
-    ]
-  ).filter((row) => row.label.trim() || row.value.trim());
+  const metaRows = (aboutSection?.metaRows ?? []).filter(
+    (row) => row.label.trim() || row.value.trim(),
+  );
 
   const paragraphs = (
-    aboutSection?.paragraphs ?? siteInfo?.aboutParagraphs ?? aboutContent.paragraphs
+    aboutSection?.paragraphs ?? [
+      `Based in Manjeri, Malappuram, Kerala, I craft visual systems, responsive websites, motion assets, and performance-driven digital growth through ${activeAgencies.map((a) => a.name).join(", ")}, and ${siteInfo?.domain ?? siteConfig.domain}.`,
+    ]
   ).filter((p) => p.trim());
 
   const statusBoxes = (
     aboutSection?.statusBoxes ?? [
+      { id: "stat-projects", value: "50+", label: "Projects & Assets" },
       {
-        id: "stat-availability",
-        label: "Availability",
-        value: siteInfo?.availability ?? siteConfig.contact.availability,
+        id: "stat-studios",
+        value: String(activeAgencies.length || 2),
+        label: "Creative Studios",
       },
-      {
-        id: "stat-location",
-        label: "Location",
-        value: siteInfo?.location ?? siteConfig.contact.location,
-      },
+      { id: "stat-focus", value: "100%", label: "Client Focus" },
     ]
   ).filter((box) => box.label.trim() || box.value.trim());
+
+  const ctaText = aboutSection?.ctaText ?? "Let’s Work Together";
+  const ctaHref = aboutSection?.ctaHref ?? "/contact";
+  const locationNote =
+    aboutSection?.locationNote ?? "Manjeri, Kerala · Available Worldwide";
 
   const pillars = (
     aboutSection?.pillars ??
@@ -90,168 +83,202 @@ export function AboutSection({
     }))
   ).filter((pillar) => pillar.title.trim() || pillar.description.trim());
 
-  const hasPhotoBadge = showStatusBadge && Boolean(statusBadgeText.trim());
-  const hasLeftCardContent =
-    Boolean(photoUrl.trim()) ||
-    Boolean(displayName.trim()) ||
-    Boolean(domainTag.trim()) ||
-    Boolean(roleSubtitle.trim()) ||
-    metaRows.length > 0;
+  const hasFloatingBadge =
+    showStatusBadge &&
+    Boolean(
+      floatingBadgeValue.trim() ||
+        statusBadgeText.trim() ||
+        floatingBadgeSubtitle.trim(),
+    );
+
+  const isInternalRoute =
+    ctaHref.trim().startsWith("/") && !ctaHref.trim().startsWith("//");
+
   return (
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative border-t border-white/[0.06] bg-[#050505] px-4 py-20 text-white sm:px-6 lg:px-8"
+      className="relative overflow-hidden border-t border-white/[0.06] bg-[#050505] px-4 py-20 text-white sm:px-6 lg:px-8"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/4 left-0 -z-10 h-96 w-96 rounded-full bg-[#007bff]/[0.035] blur-[150px]"
+        className="pointer-events-none absolute top-1/4 left-0 -z-10 h-96 w-96 rounded-full bg-[#007bff]/[0.04] blur-[150px]"
       />
 
       <div className="mx-auto max-w-6xl">
-        {/* Top Bento Row: Compact Profile Card (Left) + Editorial Bio (Right) */}
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-          {/* Left: Compact Studio Profile Card (4 Columns) */}
-          {hasLeftCardContent ? (
-            <Reveal className="lg:col-span-4">
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#090c12] p-5 shadow-[0_0_40px_rgba(0,123,255,0.06)]">
-                <div>
-                  {/* Controlled Compact Photo Frame */}
-                  {photoUrl.trim() ? (
-                    <div className="group relative h-[210px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#05070a]">
-                      <Image
-                        src={photoUrl}
-                        alt={photoAlt || displayName || "Profile portrait"}
-                        fill
-                        loading="eager"
-                        unoptimized={photoUrl.startsWith("data:")}
-                        sizes="(max-width: 1024px) 100vw, 360px"
-                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090c12] via-transparent to-transparent opacity-75"
-                      />
-                      {hasPhotoBadge ? (
-                        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#05070a]/85 px-2.5 py-1 text-[11px] font-medium text-blue-400 backdrop-blur-md">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#007bff]" />
-                          {statusBadgeText}
-                        </span>
-                      ) : null}
-                    </div>
-                  ) : null}
+        {/* Split Feature Layout: Left Portrait + Floating Stat Badge | Right Editorial Intro & CTA */}
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          {/* Left: Styled Portrait + Subtle Accent Backdrop + Floating Highlight Badge */}
+          {photoUrl.trim() ? (
+            <Reveal className="relative flex justify-center lg:col-span-5">
+              {/* Subtle Electric Blue Accent Shape Behind */}
+              <div
+                aria-hidden="true"
+                className="absolute -right-3 top-6 bottom-6 w-4/5 -rotate-3 rounded-[36px] border border-[#007bff]/30 bg-[#007bff]/20"
+              />
 
-                  {/* Identity Info */}
-                  {displayName.trim() || domainTag.trim() || roleSubtitle.trim() ? (
-                    <div className={photoUrl.trim() ? "mt-4" : ""}>
-                      {displayName.trim() || domainTag.trim() ? (
-                        <div className="flex items-center justify-between gap-2">
-                          {displayName.trim() ? (
-                            <h3 className="text-lg font-bold tracking-tight text-white">
-                              {displayName}
-                            </h3>
-                          ) : null}
-                          {domainTag.trim() ? (
-                            <span className="rounded-full border border-[#007bff]/25 bg-[#007bff]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#3b82f6]">
-                              {domainTag}
-                            </span>
-                          ) : null}
-                        </div>
-                      ) : null}
-                      {roleSubtitle.trim() ? (
-                        <p className="mt-1 text-xs font-medium text-[#3b82f6]">
-                          {roleSubtitle}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-
-                {/* Compact Meta Footer */}
-                {metaRows.length > 0 ? (
-                  <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-zinc-400">
-                    {metaRows.map((row) => (
-                      <div
-                        key={row.id}
-                        className="flex items-center justify-between gap-3"
-                      >
-                        {row.label ? (
-                          <span className="text-zinc-500">{row.label}</span>
-                        ) : null}
-                        {row.value ? (
-                          <span className="text-right font-medium text-zinc-200">
-                            {row.value}
-                          </span>
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
+              {/* Main Photo Frame */}
+              <div className="relative aspect-[4/4.3] w-full max-w-[360px] overflow-hidden rounded-[32px] border border-white/15 bg-[#090c12] shadow-2xl">
+                <Image
+                  src={photoUrl}
+                  alt={photoAlt || fullName || "Profile portrait"}
+                  fill
+                  loading="eager"
+                  unoptimized={photoUrl.startsWith("data:")}
+                  sizes="(max-width: 1024px) 100vw, 360px"
+                  className="object-cover object-top"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent"
+                />
               </div>
+
+              {/* Floating Stat / Highlight Badge */}
+              {hasFloatingBadge ? (
+                <div className="absolute -bottom-5 left-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0b101b]/95 px-4 py-3 shadow-xl backdrop-blur-md sm:left-4">
+                  {floatingBadgeValue.trim() ? (
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#007bff] text-sm font-bold text-white">
+                      {floatingBadgeValue}
+                    </div>
+                  ) : null}
+                  <div>
+                    {statusBadgeText.trim() ? (
+                      <p className="text-sm leading-none font-bold text-white">
+                        {statusBadgeText}
+                      </p>
+                    ) : null}
+                    {floatingBadgeSubtitle.trim() ? (
+                      <p className="mt-1 text-[11px] text-zinc-400">
+                        {floatingBadgeSubtitle}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </Reveal>
           ) : null}
 
-          {/* Right: Editorial Bio Card (8 Columns, expands to 12 if left card hidden) */}
+          {/* Right: Editorial Intro, Bio, Highlights & CTA */}
           <Reveal
             delay={0.08}
-            className={hasLeftCardContent ? "lg:col-span-8" : "lg:col-span-12"}
+            className={`${photoUrl.trim() ? "lg:col-span-7" : "lg:col-span-12"} mt-6 space-y-5 lg:mt-0`}
           >
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#090c12] p-6 sm:p-8">
-              <div>
-                {eyebrow.trim() ? (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] font-semibold tracking-widest text-zinc-300 uppercase">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#007bff]" />
-                    {eyebrow}
-                  </span>
-                ) : null}
+            {eyebrow.trim() ? (
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#3b82f6] uppercase">
+                {eyebrow}
+              </p>
+            ) : null}
 
+            {headline.trim() || roleSubtitle.trim() ? (
+              <div>
                 {headline.trim() ? (
                   <h2
                     id="about-heading"
-                    className={`${eyebrow.trim() ? "mt-4" : ""} text-2xl leading-[1.18] font-bold tracking-tight text-white sm:text-3xl lg:text-[34px]`}
+                    className="text-3xl leading-[1.15] font-bold tracking-tight text-white sm:text-4xl lg:text-[42px]"
                   >
                     {headline}
                   </h2>
                 ) : null}
-
-                {paragraphs.length > 0 ? (
-                  <div className="mt-4 space-y-3 text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
-                    {paragraphs.map((paragraph, index) => (
-                      <p key={index}>{paragraph}</p>
-                    ))}
-                  </div>
+                {roleSubtitle.trim() ? (
+                  <p className="mt-1 text-lg font-medium text-zinc-300 sm:text-xl">
+                    {roleSubtitle}
+                  </p>
                 ) : null}
               </div>
+            ) : null}
 
-              {/* Bottom Status Strip */}
-              {statusBoxes.length > 0 ? (
-                <div className="mt-6 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
-                  {statusBoxes.map((box) => (
-                    <div
-                      key={box.id}
-                      className="rounded-xl border border-white/[0.07] bg-[#05070a] px-4 py-3"
+            {paragraphs.length > 0 ? (
+              <div className="max-w-2xl space-y-3 text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
+                {paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+            ) : null}
+
+            {/* Optional Extra Key-Value Meta Chips */}
+            {metaRows.length > 0 ? (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {metaRows.map((row) => (
+                  <span
+                    key={row.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#090c12] px-3 py-1 text-xs text-zinc-300"
+                  >
+                    {row.label ? (
+                      <span className="text-zinc-500">{row.label}:</span>
+                    ) : null}
+                    {row.value ? (
+                      <span className="font-medium text-white">{row.value}</span>
+                    ) : null}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {/* Compact Stats / Highlights Row */}
+            {statusBoxes.length > 0 ? (
+              <div className="grid max-w-xl grid-cols-2 gap-4 pt-2 sm:grid-cols-3">
+                {statusBoxes.map((box, idx) => (
+                  <div
+                    key={box.id}
+                    className={`border-l-2 pl-3 ${
+                      idx === 0 ? "border-[#007bff]" : "border-white/20"
+                    }`}
+                  >
+                    {box.value ? (
+                      <p className="text-xl font-bold text-white sm:text-2xl">
+                        {box.value}
+                      </p>
+                    ) : null}
+                    {box.label ? (
+                      <p className="text-xs text-zinc-400">{box.label}</p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {/* Primary CTA & Location */}
+            {(ctaText.trim() && ctaHref.trim()) || locationNote.trim() ? (
+              <div className="flex flex-wrap items-center gap-4 pt-3">
+                {ctaText.trim() && ctaHref.trim() ? (
+                  isInternalRoute ? (
+                    <Link
+                      href={ctaHref}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#007bff] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0069d9]"
                     >
-                      {box.label ? (
-                        <p className="text-[10px] font-semibold tracking-widest text-zinc-500 uppercase">
-                          {box.label}
-                        </p>
-                      ) : null}
-                      {box.value ? (
-                        <p className="mt-1 text-xs font-medium text-white sm:text-sm">
-                          {box.value}
-                        </p>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+                      <span>{ctaText}</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  ) : (
+                    <a
+                      href={ctaHref}
+                      target={
+                        ctaHref.startsWith("http") ? "_blank" : undefined
+                      }
+                      rel={
+                        ctaHref.startsWith("http")
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      className="inline-flex items-center gap-2 rounded-full bg-[#007bff] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0069d9]"
+                    >
+                      <span>{ctaText}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  )
+                ) : null}
+                {locationNote.trim() ? (
+                  <span className="text-xs text-zinc-400">{locationNote}</span>
+                ) : null}
+              </div>
+            ) : null}
           </Reveal>
         </div>
 
-        {/* Bottom Bento Row: Dynamic Core Pillars */}
+        {/* Bottom Pillar Cards (Dynamic from /admin) */}
         {pillars.length > 0 ? (
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
             {pillars.map((pillar, index) => (
               <Reveal key={pillar.id || index} delay={0.06 * index}>
                 <div className="h-full rounded-2xl border border-white/10 bg-[#090c12] p-6 transition-colors hover:border-[#007bff]/40">
@@ -280,7 +307,7 @@ export function AboutSection({
         ) : null}
 
         {/* Agency Experience: gab.ads & RETRO CREATIVE */}
-        <div className="mt-24 border-t border-white/[0.06] pt-20">
+        <div className="mt-20 border-t border-white/[0.06] pt-16">
           <SectionHeading
             eyebrow="AGENCY COLLABORATIONS"
             title="Experience across creative & performance teams."
@@ -328,7 +355,7 @@ export function AboutSection({
           </div>
         </div>
 
-        {/* Core Expertise Grid (shown on dedicated /about page) */}
+        {/* Core Expertise Grid (shown when compact is false) */}
         {!compact ? (
           <div className="mt-24 border-t border-white/[0.06] pt-20">
             <SectionHeading

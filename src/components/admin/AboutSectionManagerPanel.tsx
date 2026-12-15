@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Save, Trash2, Upload } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import type {
   AboutKeyValueItem,
   AboutPillarItem,
@@ -64,6 +72,34 @@ export function AboutSectionManagerPanel({
     }
   }
 
+  function applyReferenceDefaults() {
+    setLocalAbout((prev) => ({
+      ...prev,
+      showStatusBadge: true,
+      floatingBadgeValue: "2+",
+      statusBadgeText: "Years Experience",
+      floatingBadgeSubtitle: "Design · Web · Growth",
+      eyebrow: "About Me",
+      headline: `I’m ${prev.name || "Muhammed Sadique"}`,
+      roleSubtitle: "Creative Designer, Web Developer & Digital Marketer",
+      paragraphs: [
+        "Based in Manjeri, Malappuram, Kerala, I craft visual systems, responsive websites, motion assets, and performance-driven digital growth through gab.ads, RETRO CREATIVE, and pmsadique.in.",
+      ],
+      statusBoxes: [
+        { id: "stat-projects", value: "50+", label: "Projects & Assets" },
+        { id: "stat-studios", value: "2", label: "Creative Studios" },
+        { id: "stat-focus", value: "100%", label: "Client Focus" },
+      ],
+      ctaText: "Let’s Work Together",
+      ctaHref: "/contact",
+      locationNote: "Manjeri, Kerala · Available Worldwide",
+    }));
+    onNotify(
+      "success",
+      "Loaded reference layout defaults. Click Save About Section to publish.",
+    );
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -72,7 +108,9 @@ export function AboutSectionManagerPanel({
         ...localAbout,
         photoUrl: localAbout.photoUrl.trim(),
         photoAlt: localAbout.photoAlt.trim(),
+        floatingBadgeValue: localAbout.floatingBadgeValue.trim(),
         statusBadgeText: localAbout.statusBadgeText.trim(),
+        floatingBadgeSubtitle: localAbout.floatingBadgeSubtitle.trim(),
         name: localAbout.name.trim(),
         domainTag: localAbout.domainTag.trim(),
         roleSubtitle: localAbout.roleSubtitle.trim(),
@@ -95,6 +133,9 @@ export function AboutSectionManagerPanel({
             value: box.value.trim(),
           }))
           .filter((box) => box.label || box.value),
+        ctaText: localAbout.ctaText.trim(),
+        ctaHref: localAbout.ctaHref.trim(),
+        locationNote: localAbout.locationNote.trim(),
         pillars: localAbout.pillars
           .map((pillar) => ({
             ...pillar,
@@ -140,15 +181,15 @@ export function AboutSectionManagerPanel({
     }));
   }
 
-  function addStatusBox() {
-    const nextBox: AboutKeyValueItem = {
+  function addStatHighlight() {
+    const nextStat: AboutKeyValueItem = {
       id: `stat-${Date.now()}`,
-      label: "Response",
-      value: "Within 24 hours",
+      value: "10+",
+      label: "Active Clients",
     };
     setLocalAbout((prev) => ({
       ...prev,
-      statusBoxes: [...prev.statusBoxes, nextBox],
+      statusBoxes: [...prev.statusBoxes, nextStat],
     }));
   }
 
@@ -172,33 +213,43 @@ export function AboutSectionManagerPanel({
         <div>
           <h2 className="text-lg font-bold text-white">About Section CMS</h2>
           <p className="mt-1 text-xs text-[#949ba5]">
-            Edit every photo, badge, identity field, bio paragraph, status box,
-            and pillar card on your homepage Bento About section. Leave optional
-            fields empty or remove rows to hide them cleanly.
+            Control your left portrait photo, floating experience badge, intro
+            headline, bio paragraphs, highlight stats, CTA button, and pillar
+            cards. Leave optional fields empty or remove rows to hide them.
           </p>
         </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#007bff] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1a88ff] disabled:opacity-50"
-        >
-          <Save className="h-4 w-4" />
-          {saving ? "Saving..." : "Save About Section"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={applyReferenceDefaults}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-[#38bdf8]/40 hover:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Load Layout Defaults
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#007bff] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1a88ff] disabled:opacity-50"
+          >
+            <Save className="h-4 w-4" />
+            {saving ? "Saving..." : "Save About Section"}
+          </button>
+        </div>
       </div>
 
-      {/* 1. Profile Photo & Status Badge */}
-      <section className="rounded-2xl border border-white/10 bg-[#0b1017] p-6 space-y-4">
+      {/* 1. Portrait Photo & Floating Highlight Badge */}
+      <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0b1017] p-6">
         <div className="border-b border-white/10 pb-3">
           <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#38bdf8]">
-            1. Profile Photo &amp; Live Status Badge
+            1. Portrait Photo &amp; Floating Highlight Badge
           </h3>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <label htmlFor="about-photo-url" className={adminLabelClass}>
-              Profile Photo URL or Upload (210px Studio Frame)
+              Portrait Photo URL or Upload
             </label>
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
@@ -229,7 +280,7 @@ export function AboutSectionManagerPanel({
                 <img
                   src={localAbout.photoUrl}
                   alt={localAbout.photoAlt || "About section portrait preview"}
-                  className="h-20 w-28 shrink-0 rounded-lg object-cover object-top"
+                  className="h-24 w-20 shrink-0 rounded-xl object-cover object-top"
                 />
                 <div className="flex-1">
                   <label htmlFor="about-photo-alt" className={adminLabelClass}>
@@ -250,7 +301,7 @@ export function AboutSectionManagerPanel({
             )}
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#05070a] px-4 py-3">
+          <div className="md:col-span-2 flex items-center gap-3 rounded-xl border border-white/10 bg-[#05070a] px-4 py-3">
             <input
               id="about-show-badge"
               type="checkbox"
@@ -267,188 +318,79 @@ export function AboutSectionManagerPanel({
               htmlFor="about-show-badge"
               className="cursor-pointer text-xs font-semibold text-white"
             >
-              Show Status Badge on Photo
+              Show Floating Highlight Badge on Lower Photo Corner
             </label>
           </div>
 
-          <div>
-            <label htmlFor="about-badge-text" className={adminLabelClass}>
-              Badge Text (leave empty to hide)
-            </label>
-            <input
-              id="about-badge-text"
-              type="text"
-              value={localAbout.statusBadgeText}
-              disabled={!localAbout.showStatusBadge}
-              onChange={(e) =>
-                setLocalAbout({
-                  ...localAbout,
-                  statusBadgeText: e.target.value,
-                })
-              }
-              placeholder="Available for Projects"
-              className={`${adminInputClass} disabled:opacity-50`}
-            />
+          <div className="grid gap-3 md:col-span-2 sm:grid-cols-3">
+            <div>
+              <label htmlFor="about-badge-value" className={adminLabelClass}>
+                Badge Highlight (e.g. 2+ or 3+)
+              </label>
+              <input
+                id="about-badge-value"
+                type="text"
+                value={localAbout.floatingBadgeValue}
+                disabled={!localAbout.showStatusBadge}
+                onChange={(e) =>
+                  setLocalAbout({
+                    ...localAbout,
+                    floatingBadgeValue: e.target.value,
+                  })
+                }
+                placeholder="2+"
+                className={`${adminInputClass} disabled:opacity-50`}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="about-badge-text" className={adminLabelClass}>
+                Badge Title
+              </label>
+              <input
+                id="about-badge-text"
+                type="text"
+                value={localAbout.statusBadgeText}
+                disabled={!localAbout.showStatusBadge}
+                onChange={(e) =>
+                  setLocalAbout({
+                    ...localAbout,
+                    statusBadgeText: e.target.value,
+                  })
+                }
+                placeholder="Years Experience"
+                className={`${adminInputClass} disabled:opacity-50`}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="about-badge-sub" className={adminLabelClass}>
+                Badge Subtitle
+              </label>
+              <input
+                id="about-badge-sub"
+                type="text"
+                value={localAbout.floatingBadgeSubtitle}
+                disabled={!localAbout.showStatusBadge}
+                onChange={(e) =>
+                  setLocalAbout({
+                    ...localAbout,
+                    floatingBadgeSubtitle: e.target.value,
+                  })
+                }
+                placeholder="Design · Web · Growth"
+                className={`${adminInputClass} disabled:opacity-50`}
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Identity & Meta Rows */}
-      <section className="rounded-2xl border border-white/10 bg-[#0b1017] p-6 space-y-5">
+      {/* 2. Right Column Intro, Bio & CTA */}
+      <section className="space-y-5 rounded-2xl border border-white/10 bg-[#0b1017] p-6">
         <div className="flex flex-col gap-3 border-b border-white/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#38bdf8]">
-            2. Profile Card Identity &amp; Meta Rows
-          </h3>
-          <button
-            type="button"
-            onClick={addMetaRow}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#38bdf8] hover:border-[#38bdf8]/40"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add Meta Row
-          </button>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          <div>
-            <label htmlFor="about-name" className={adminLabelClass}>
-              Display Name
-            </label>
-            <input
-              id="about-name"
-              type="text"
-              value={localAbout.name}
-              onChange={(e) =>
-                setLocalAbout({ ...localAbout, name: e.target.value })
-              }
-              placeholder="Muhammed Sadique"
-              className={adminInputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="about-domain-tag" className={adminLabelClass}>
-              Domain / Tag Pill (empty hides)
-            </label>
-            <input
-              id="about-domain-tag"
-              type="text"
-              value={localAbout.domainTag}
-              onChange={(e) =>
-                setLocalAbout({ ...localAbout, domainTag: e.target.value })
-              }
-              placeholder="pmsadique.in"
-              className={adminInputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="about-role-sub" className={adminLabelClass}>
-              Role Subtitle (empty hides)
-            </label>
-            <input
-              id="about-role-sub"
-              type="text"
-              value={localAbout.roleSubtitle}
-              onChange={(e) =>
-                setLocalAbout({ ...localAbout, roleSubtitle: e.target.value })
-              }
-              placeholder="Creative Designer, Web Developer & Digital Marketer"
-              className={adminInputClass}
-            />
-          </div>
-        </div>
-
-        {localAbout.metaRows.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/10 py-5 text-center text-xs text-[#949ba5]">
-            No meta rows configured (the meta footer will stay hidden on the
-            profile card).
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {localAbout.metaRows.map((row, idx) => (
-              <div
-                key={row.id}
-                className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#05070a] p-3 sm:flex-row sm:items-center"
-              >
-                <input
-                  type="text"
-                  aria-label={`Meta row ${idx + 1} label`}
-                  value={row.label}
-                  onChange={(e) => {
-                    const next = [...localAbout.metaRows];
-                    next[idx] = { ...row, label: e.target.value };
-                    setLocalAbout({ ...localAbout, metaRows: next });
-                  }}
-                  placeholder="Label (e.g. Studios)"
-                  className={`${adminInputClass} sm:w-44`}
-                />
-                <input
-                  type="text"
-                  aria-label={`Meta row ${idx + 1} value`}
-                  value={row.value}
-                  onChange={(e) => {
-                    const next = [...localAbout.metaRows];
-                    next[idx] = { ...row, value: e.target.value };
-                    setLocalAbout({ ...localAbout, metaRows: next });
-                  }}
-                  placeholder="Value (e.g. gab.ads · RETRO CREATIVE)"
-                  className={adminInputClass}
-                />
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() =>
-                      setLocalAbout((prev) => ({
-                        ...prev,
-                        metaRows: moveArrayItem(prev.metaRows, idx, -1),
-                      }))
-                    }
-                    aria-label="Move meta row up"
-                    className="rounded-lg border border-white/10 p-2 text-[#949ba5] hover:text-white disabled:opacity-30"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === localAbout.metaRows.length - 1}
-                    onClick={() =>
-                      setLocalAbout((prev) => ({
-                        ...prev,
-                        metaRows: moveArrayItem(prev.metaRows, idx, 1),
-                      }))
-                    }
-                    aria-label="Move meta row down"
-                    className="rounded-lg border border-white/10 p-2 text-[#949ba5] hover:text-white disabled:opacity-30"
-                  >
-                    <ArrowDown className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLocalAbout((prev) => ({
-                        ...prev,
-                        metaRows: prev.metaRows.filter((_, i) => i !== idx),
-                      }))
-                    }
-                    aria-label="Delete meta row"
-                    className="rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-red-300 hover:bg-red-500/20"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 3. Editorial Bio */}
-      <section className="rounded-2xl border border-white/10 bg-[#0b1017] p-6 space-y-5">
-        <div className="flex flex-col gap-3 border-b border-white/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#38bdf8]">
-            3. Editorial Bio (Right Bento Card)
+            2. Intro Heading, Role, Bio &amp; CTA
           </h3>
           <button
             type="button"
@@ -463,7 +405,7 @@ export function AboutSectionManagerPanel({
         <div className="grid gap-4 md:grid-cols-3">
           <div>
             <label htmlFor="about-eyebrow" className={adminLabelClass}>
-              Eyebrow Badge (empty hides)
+              Eyebrow Label (empty hides)
             </label>
             <input
               id="about-eyebrow"
@@ -472,14 +414,14 @@ export function AboutSectionManagerPanel({
               onChange={(e) =>
                 setLocalAbout({ ...localAbout, eyebrow: e.target.value })
               }
-              placeholder="FULL PROFILE · ABOUT"
+              placeholder="About Me"
               className={adminInputClass}
             />
           </div>
 
           <div className="md:col-span-2">
             <label htmlFor="about-headline" className={adminLabelClass}>
-              Main H2 Headline
+              Main H2 Heading
             </label>
             <input
               id="about-headline"
@@ -488,7 +430,39 @@ export function AboutSectionManagerPanel({
               onChange={(e) =>
                 setLocalAbout({ ...localAbout, headline: e.target.value })
               }
-              placeholder="Crafting visual systems, modern web & search growth from Manjeri."
+              placeholder="I’m Muhammed Sadique"
+              className={adminInputClass}
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="about-role-sub" className={adminLabelClass}>
+              Role Subtitle (empty hides)
+            </label>
+            <input
+              id="about-role-sub"
+              type="text"
+              value={localAbout.roleSubtitle}
+              onChange={(e) =>
+                setLocalAbout({ ...localAbout, roleSubtitle: e.target.value })
+              }
+              placeholder="Creative Designer, Web Developer & Digital Marketer"
+              className={adminInputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="about-name" className={adminLabelClass}>
+              Profile Name (Alt Fallback)
+            </label>
+            <input
+              id="about-name"
+              type="text"
+              value={localAbout.name}
+              onChange={(e) =>
+                setLocalAbout({ ...localAbout, name: e.target.value })
+              }
+              placeholder="Muhammed Sadique"
               className={adminInputClass}
             />
           </div>
@@ -496,7 +470,7 @@ export function AboutSectionManagerPanel({
 
         {localAbout.paragraphs.length === 0 ? (
           <p className="rounded-xl border border-dashed border-white/10 py-5 text-center text-xs text-[#949ba5]">
-            No bio paragraphs added yet.
+            No bio paragraphs added.
           </p>
         ) : (
           <div className="space-y-3">
@@ -507,7 +481,7 @@ export function AboutSectionManagerPanel({
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#949ba5]">
-                    Paragraph #{idx + 1}
+                    Bio Paragraph #{idx + 1}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
@@ -570,33 +544,83 @@ export function AboutSectionManagerPanel({
             ))}
           </div>
         )}
+
+        <div className="grid gap-4 border-t border-white/10 pt-4 md:grid-cols-3">
+          <div>
+            <label htmlFor="about-cta-text" className={adminLabelClass}>
+              CTA Button Text (empty hides)
+            </label>
+            <input
+              id="about-cta-text"
+              type="text"
+              value={localAbout.ctaText}
+              onChange={(e) =>
+                setLocalAbout({ ...localAbout, ctaText: e.target.value })
+              }
+              placeholder="Let’s Work Together"
+              className={adminInputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="about-cta-href" className={adminLabelClass}>
+              CTA Destination (/contact or URL)
+            </label>
+            <input
+              id="about-cta-href"
+              type="text"
+              value={localAbout.ctaHref}
+              onChange={(e) =>
+                setLocalAbout({ ...localAbout, ctaHref: e.target.value })
+              }
+              placeholder="/contact"
+              className={adminInputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="about-location-note" className={adminLabelClass}>
+              Location / Availability Note (empty hides)
+            </label>
+            <input
+              id="about-location-note"
+              type="text"
+              value={localAbout.locationNote}
+              onChange={(e) =>
+                setLocalAbout({ ...localAbout, locationNote: e.target.value })
+              }
+              placeholder="Manjeri, Kerala · Available Worldwide"
+              className={adminInputClass}
+            />
+          </div>
+        </div>
       </section>
 
-      {/* 4. Status Strip Boxes */}
-      <section className="rounded-2xl border border-white/10 bg-[#0b1017] p-6 space-y-4">
+      {/* 3. Key Stats / Highlights Row */}
+      <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0b1017] p-6">
         <div className="flex flex-col gap-3 border-b border-white/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#38bdf8]">
-              4. Bottom Status Strip
+              3. Key Stats / Highlights Row
             </h3>
             <p className="mt-0.5 text-xs text-[#949ba5]">
-              Shows boxes like Availability &amp; Location. Remove all boxes to
-              hide the status strip.
+              Compact metric strip (e.g., 50+ Projects &amp; Assets, 2 Creative
+              Studios, 100% Client Focus). Remove all to hide.
             </p>
           </div>
           <button
             type="button"
-            onClick={addStatusBox}
+            onClick={addStatHighlight}
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#38bdf8] hover:border-[#38bdf8]/40"
           >
             <Plus className="h-3.5 w-3.5" />
-            Add Status Box
+            Add Stat
           </button>
         </div>
 
         {localAbout.statusBoxes.length === 0 ? (
           <p className="rounded-xl border border-dashed border-white/10 py-5 text-center text-xs text-[#949ba5]">
-            No status boxes configured (the status strip is hidden).
+            No highlight stats configured (stats row is hidden).
           </p>
         ) : (
           <div className="space-y-3">
@@ -607,26 +631,26 @@ export function AboutSectionManagerPanel({
               >
                 <input
                   type="text"
-                  aria-label={`Status box ${idx + 1} label`}
-                  value={box.label}
-                  onChange={(e) => {
-                    const next = [...localAbout.statusBoxes];
-                    next[idx] = { ...box, label: e.target.value };
-                    setLocalAbout({ ...localAbout, statusBoxes: next });
-                  }}
-                  placeholder="Label (e.g. Availability)"
-                  className={`${adminInputClass} sm:w-44`}
-                />
-                <input
-                  type="text"
-                  aria-label={`Status box ${idx + 1} value`}
+                  aria-label={`Stat ${idx + 1} value`}
                   value={box.value}
                   onChange={(e) => {
                     const next = [...localAbout.statusBoxes];
                     next[idx] = { ...box, value: e.target.value };
                     setLocalAbout({ ...localAbout, statusBoxes: next });
                   }}
-                  placeholder="Value (e.g. Open for freelance collaborations)"
+                  placeholder="Value (e.g. 50+)"
+                  className={`${adminInputClass} sm:w-40`}
+                />
+                <input
+                  type="text"
+                  aria-label={`Stat ${idx + 1} label`}
+                  value={box.label}
+                  onChange={(e) => {
+                    const next = [...localAbout.statusBoxes];
+                    next[idx] = { ...box, label: e.target.value };
+                    setLocalAbout({ ...localAbout, statusBoxes: next });
+                  }}
+                  placeholder="Label (e.g. Projects & Assets)"
                   className={adminInputClass}
                 />
                 <div className="flex shrink-0 items-center gap-1">
@@ -639,7 +663,7 @@ export function AboutSectionManagerPanel({
                         statusBoxes: moveArrayItem(prev.statusBoxes, idx, -1),
                       }))
                     }
-                    aria-label="Move status box up"
+                    aria-label="Move stat up"
                     className="rounded-lg border border-white/10 p-2 text-[#949ba5] hover:text-white disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -653,7 +677,7 @@ export function AboutSectionManagerPanel({
                         statusBoxes: moveArrayItem(prev.statusBoxes, idx, 1),
                       }))
                     }
-                    aria-label="Move status box down"
+                    aria-label="Move stat down"
                     className="rounded-lg border border-white/10 p-2 text-[#949ba5] hover:text-white disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
@@ -668,7 +692,7 @@ export function AboutSectionManagerPanel({
                         ),
                       }))
                     }
-                    aria-label="Delete status box"
+                    aria-label="Delete stat"
                     className="rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-red-300 hover:bg-red-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -680,16 +704,91 @@ export function AboutSectionManagerPanel({
         )}
       </section>
 
-      {/* 5. Bottom Pillar Cards */}
-      <section className="rounded-2xl border border-white/10 bg-[#0b1017] p-6 space-y-5">
+      {/* 4. Optional Meta Chips */}
+      <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0b1017] p-6">
+        <div className="flex flex-col gap-3 border-b border-white/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#38bdf8]">
+              4. Optional Extra Highlight Chips
+            </h3>
+            <p className="mt-0.5 text-xs text-[#949ba5]">
+              Optional key-value pills shown below the bio (hidden when empty).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addMetaRow}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#38bdf8] hover:border-[#38bdf8]/40"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Meta Chip
+          </button>
+        </div>
+
+        {localAbout.metaRows.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-white/10 py-4 text-center text-xs text-[#949ba5]">
+            No extra meta chips added (keeps right column clean).
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {localAbout.metaRows.map((row, idx) => (
+              <div
+                key={row.id}
+                className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#05070a] p-3 sm:flex-row sm:items-center"
+              >
+                <input
+                  type="text"
+                  aria-label={`Meta chip ${idx + 1} label`}
+                  value={row.label}
+                  onChange={(e) => {
+                    const next = [...localAbout.metaRows];
+                    next[idx] = { ...row, label: e.target.value };
+                    setLocalAbout({ ...localAbout, metaRows: next });
+                  }}
+                  placeholder="Label (e.g. Studios)"
+                  className={`${adminInputClass} sm:w-44`}
+                />
+                <input
+                  type="text"
+                  aria-label={`Meta chip ${idx + 1} value`}
+                  value={row.value}
+                  onChange={(e) => {
+                    const next = [...localAbout.metaRows];
+                    next[idx] = { ...row, value: e.target.value };
+                    setLocalAbout({ ...localAbout, metaRows: next });
+                  }}
+                  placeholder="Value"
+                  className={adminInputClass}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLocalAbout((prev) => ({
+                      ...prev,
+                      metaRows: prev.metaRows.filter((_, i) => i !== idx),
+                    }))
+                  }
+                  aria-label="Delete meta chip"
+                  className="rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-red-300 hover:bg-red-500/20"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 5. Bottom Core Pillar Cards */}
+      <section className="space-y-5 rounded-2xl border border-white/10 bg-[#0b1017] p-6">
         <div className="flex flex-col gap-3 border-b border-white/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#38bdf8]">
               5. Bottom Core Pillar Cards
             </h3>
             <p className="mt-0.5 text-xs text-[#949ba5]">
-              Add, edit, reorder, or remove the Bento pillar cards below your
-              About bio.
+              Add, edit, reorder, or remove the pillar cards below the About
+              split layout.
             </p>
           </div>
           <button
@@ -704,7 +803,7 @@ export function AboutSectionManagerPanel({
 
         {localAbout.pillars.length === 0 ? (
           <p className="rounded-xl border border-dashed border-white/10 py-6 text-center text-xs text-[#949ba5]">
-            No pillar cards added (the bottom Bento row is hidden).
+            No pillar cards added (pillar row is hidden).
           </p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-3">
