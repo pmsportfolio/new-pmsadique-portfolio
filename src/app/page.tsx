@@ -104,6 +104,7 @@ export default async function HomePage() {
       <AboutSection
         compact
         siteInfo={cms.siteInfo}
+        aboutSection={cms.aboutSection}
         agencies={cms.agencyExperience}
       />
       <SkillsSection skills={cms.skillsAndTools} />

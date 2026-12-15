@@ -29,6 +29,7 @@ export async function PUT(request: Request) {
 
     const updated = await saveCmsState({
       siteInfo: incoming.siteInfo ?? current.siteInfo,
+      aboutSection: incoming.aboutSection ?? current.aboutSection,
       boards: Array.isArray(incoming.boards) ? incoming.boards : current.boards,
       blogPosts: Array.isArray(incoming.blogPosts)
         ? incoming.blogPosts

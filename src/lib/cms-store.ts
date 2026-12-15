@@ -76,8 +76,38 @@ export interface SiteInfoConfig {
   socialLinks: SocialLink[];
 }
 
+export interface AboutKeyValueItem {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export interface AboutPillarItem {
+  id: string;
+  icon: string;
+  title: string;
+  description: string;
+}
+
+export interface AboutSectionConfig {
+  photoUrl: string;
+  photoAlt: string;
+  showStatusBadge: boolean;
+  statusBadgeText: string;
+  name: string;
+  domainTag: string;
+  roleSubtitle: string;
+  metaRows: AboutKeyValueItem[];
+  eyebrow: string;
+  headline: string;
+  paragraphs: string[];
+  statusBoxes: AboutKeyValueItem[];
+  pillars: AboutPillarItem[];
+}
+
 export interface CmsState {
   siteInfo: SiteInfoConfig;
+  aboutSection: AboutSectionConfig;
   boards: PortfolioBoard[];
   blogPosts: CmsBlogPost[];
   services: ServiceItem[];
@@ -89,6 +119,7 @@ export interface CmsState {
 
 interface FirestoreSiteSettingsDoc {
   siteInfo?: Partial<SiteInfoConfig>;
+  aboutSection?: Partial<AboutSectionConfig>;
   agencyExperience?: AgencyExperience[];
   skillsAndTools?: SkillTool[];
   updatedAt?: string;
@@ -127,9 +158,61 @@ function stripUndefined<T>(value: T): T {
   return value;
 }
 
-export function createDefaultCmsState(): CmsState {
+const PILLAR_SYMBOLS = ["✦", "◈", "⬡"];
+
+export function createDefaultAboutSection(
+  siteInfo?: Partial<SiteInfoConfig>,
+  agencies?: AgencyExperience[],
+): AboutSectionConfig {
+  const activeAgencies = agencies ?? agencyExperience;
   return {
-    siteInfo: {
+    photoUrl: siteInfo?.heroImage ?? siteConfig.heroImage,
+    photoAlt: siteInfo?.heroImageAlt ?? siteConfig.heroImageAlt,
+    showStatusBadge: true,
+    statusBadgeText: "Available for Projects",
+    name: siteInfo?.fullName ?? siteConfig.fullName,
+    domainTag: siteInfo?.domain ?? siteConfig.domain,
+    roleSubtitle: siteInfo?.roleTitle ?? siteConfig.roleTitle,
+    metaRows: [
+      {
+        id: "meta-studios",
+        label: "Studios",
+        value: activeAgencies.map((a) => a.name).join(" · "),
+      },
+      {
+        id: "meta-base",
+        label: "Base",
+        value: siteInfo?.location ?? siteConfig.contact.location,
+      },
+    ],
+    eyebrow: "FULL PROFILE · ABOUT",
+    headline: siteInfo?.aboutHeading ?? aboutContent.heading,
+    paragraphs: siteInfo?.aboutParagraphs
+      ? [...siteInfo.aboutParagraphs]
+      : [...aboutContent.paragraphs],
+    statusBoxes: [
+      {
+        id: "stat-availability",
+        label: "Availability",
+        value: siteInfo?.availability ?? siteConfig.contact.availability,
+      },
+      {
+        id: "stat-location",
+        label: "Location",
+        value: siteInfo?.location ?? siteConfig.contact.location,
+      },
+    ],
+    pillars: aboutContent.pillars.map((pillar, index) => ({
+      id: `pillar-${index + 1}`,
+      icon: PILLAR_SYMBOLS[index % PILLAR_SYMBOLS.length],
+      title: pillar.title,
+      description: pillar.description,
+    })),
+  };
+}
+
+export function createDefaultCmsState(): CmsState {
+  const defaultSiteInfo: SiteInfoConfig = {
       brandName: siteConfig.brandName,
       fullName: siteConfig.fullName,
       roleTitle: siteConfig.roleTitle,
@@ -155,7 +238,11 @@ export function createDefaultCmsState(): CmsState {
       availability: siteConfig.contact.availability,
       responseTime: siteConfig.contact.responseTime,
       socialLinks: siteConfig.socialLinks.map((s) => ({ ...s })),
-    },
+  };
+
+  return {
+    siteInfo: defaultSiteInfo,
+    aboutSection: createDefaultAboutSection(defaultSiteInfo, agencyExperience),
     boards: portfolioBoards.map((board) => ({
       ...board,
       items: board.items.map((item) => ({
@@ -196,8 +283,52 @@ function mergeWithDefaults(partial: Partial<CmsState> | null): CmsState {
   const defaults = createDefaultCmsState();
   if (!partial) return defaults;
 
+  const mergedSiteInfo: SiteInfoConfig = {
+    ...defaults.siteInfo,
+    ...(partial.siteInfo ?? {}),
+  };
+  const mergedAgencies = Array.isArray(partial.agencyExperience)
+    ? partial.agencyExperience
+    : defaults.agencyExperience;
+  const fallbackAbout = createDefaultAboutSection(
+    mergedSiteInfo,
+    mergedAgencies,
+  );
+  const incomingAbout = partial.aboutSection;
+
+  const mergedAboutSection: AboutSectionConfig = incomingAbout
+    ? {
+        photoUrl: incomingAbout.photoUrl ?? fallbackAbout.photoUrl,
+        photoAlt: incomingAbout.photoAlt ?? fallbackAbout.photoAlt,
+        showStatusBadge:
+          typeof incomingAbout.showStatusBadge === "boolean"
+            ? incomingAbout.showStatusBadge
+            : fallbackAbout.showStatusBadge,
+        statusBadgeText:
+          incomingAbout.statusBadgeText ?? fallbackAbout.statusBadgeText,
+        name: incomingAbout.name ?? fallbackAbout.name,
+        domainTag: incomingAbout.domainTag ?? fallbackAbout.domainTag,
+        roleSubtitle: incomingAbout.roleSubtitle ?? fallbackAbout.roleSubtitle,
+        metaRows: Array.isArray(incomingAbout.metaRows)
+          ? incomingAbout.metaRows
+          : fallbackAbout.metaRows,
+        eyebrow: incomingAbout.eyebrow ?? fallbackAbout.eyebrow,
+        headline: incomingAbout.headline ?? fallbackAbout.headline,
+        paragraphs: Array.isArray(incomingAbout.paragraphs)
+          ? incomingAbout.paragraphs
+          : fallbackAbout.paragraphs,
+        statusBoxes: Array.isArray(incomingAbout.statusBoxes)
+          ? incomingAbout.statusBoxes
+          : fallbackAbout.statusBoxes,
+        pillars: Array.isArray(incomingAbout.pillars)
+          ? incomingAbout.pillars
+          : fallbackAbout.pillars,
+      }
+    : fallbackAbout;
+
   return {
-    siteInfo: { ...defaults.siteInfo, ...(partial.siteInfo ?? {}) },
+    siteInfo: mergedSiteInfo,
+    aboutSection: mergedAboutSection,
     boards: Array.isArray(partial.boards) ? partial.boards : defaults.boards,
     blogPosts: Array.isArray(partial.blogPosts)
       ? partial.blogPosts
@@ -205,9 +336,7 @@ function mergeWithDefaults(partial: Partial<CmsState> | null): CmsState {
     services: Array.isArray(partial.services)
       ? partial.services
       : defaults.services,
-    agencyExperience: Array.isArray(partial.agencyExperience)
-      ? partial.agencyExperience
-      : defaults.agencyExperience,
+    agencyExperience: mergedAgencies,
     skillsAndTools: Array.isArray(partial.skillsAndTools)
       ? partial.skillsAndTools
       : defaults.skillsAndTools,
@@ -390,6 +519,9 @@ async function readFromFirestore(db: Firestore): Promise<CmsState | null> {
       siteInfo: settingsData?.siteInfo
         ? { ...defaults.siteInfo, ...settingsData.siteInfo }
         : defaults.siteInfo,
+      aboutSection: settingsData?.aboutSection
+        ? (settingsData.aboutSection as AboutSectionConfig)
+        : undefined,
       agencyExperience: Array.isArray(settingsData?.agencyExperience)
         ? settingsData.agencyExperience
         : defaults.agencyExperience,
@@ -433,6 +565,7 @@ async function writeToFirestore(
       doc(db, FIRESTORE_COLLECTIONS.siteSettings, "main"),
       stripUndefined({
         siteInfo: state.siteInfo,
+        aboutSection: state.aboutSection,
         agencyExperience: state.agencyExperience,
         skillsAndTools: state.skillsAndTools,
         updatedAt: state.updatedAt,

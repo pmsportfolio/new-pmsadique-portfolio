@@ -17,9 +17,11 @@ import {
   Plus,
   Settings,
   UploadCloud,
+  UserSquare2,
   X,
 } from "lucide-react";
 import type { CmsState } from "@/lib/cms-store";
+import { AboutSectionManagerPanel } from "./AboutSectionManagerPanel";
 import { PortfolioManagerPanel } from "./PortfolioManagerPanel";
 import { BlogSeoManagerPanel } from "./BlogSeoManagerPanel";
 import { ServicesSiteManagerPanel } from "./ServicesSiteManagerPanel";
@@ -33,6 +35,7 @@ interface AdminDashboardClientProps {
 
 type AdminTab =
   | "overview"
+  | "about"
   | "portfolio"
   | "blog"
   | "services"
@@ -123,6 +126,12 @@ export function AdminDashboardClient({
     badge?: number;
   }[] = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
+    {
+      id: "about",
+      label: "About Section",
+      icon: UserSquare2,
+      badge: cms.aboutSection.pillars.length,
+    },
     {
       id: "portfolio",
       label: "Portfolio Works",
@@ -440,6 +449,14 @@ export function AdminDashboardClient({
                   </button>
                   <button
                     type="button"
+                    onClick={() => selectTab("about")}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-xs font-semibold text-zinc-200 hover:text-white"
+                  >
+                    <UserSquare2 className="h-4 w-4" />
+                    Edit About Section
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => selectTab("services")}
                     className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-xs font-semibold text-zinc-200 hover:text-white"
                   >
@@ -465,6 +482,14 @@ export function AdminDashboardClient({
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === "about" && (
+            <AboutSectionManagerPanel
+              aboutSection={cms.aboutSection}
+              onStateSaved={setCms}
+              onNotify={notify}
+            />
           )}
 
           {activeTab === "portfolio" && (
