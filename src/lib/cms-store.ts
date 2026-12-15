@@ -92,6 +92,9 @@ export interface AboutPillarItem {
 export interface AboutSectionConfig {
   photoUrl: string;
   photoAlt: string;
+  photoZoom: number;
+  photoCropX: number;
+  photoCropY: number;
   showStatusBadge: boolean;
   floatingBadgeValue: string;
   statusBadgeText: string;
@@ -174,6 +177,9 @@ export function createDefaultAboutSection(
   return {
     photoUrl: siteInfo?.heroImage ?? siteConfig.heroImage,
     photoAlt: siteInfo?.heroImageAlt ?? fullName,
+    photoZoom: 1.05,
+    photoCropX: 50,
+    photoCropY: 20,
     showStatusBadge: true,
     floatingBadgeValue: "2+",
     statusBadgeText: "Years Experience",
@@ -308,6 +314,21 @@ function mergeWithDefaults(partial: Partial<CmsState> | null): CmsState {
     ? {
         photoUrl: incomingAbout.photoUrl ?? fallbackAbout.photoUrl,
         photoAlt: incomingAbout.photoAlt ?? fallbackAbout.photoAlt,
+        photoZoom:
+          typeof incomingAbout.photoZoom === "number" &&
+          Number.isFinite(incomingAbout.photoZoom)
+            ? Math.min(2.5, Math.max(1, incomingAbout.photoZoom))
+            : fallbackAbout.photoZoom,
+        photoCropX:
+          typeof incomingAbout.photoCropX === "number" &&
+          Number.isFinite(incomingAbout.photoCropX)
+            ? Math.min(100, Math.max(0, incomingAbout.photoCropX))
+            : fallbackAbout.photoCropX,
+        photoCropY:
+          typeof incomingAbout.photoCropY === "number" &&
+          Number.isFinite(incomingAbout.photoCropY)
+            ? Math.min(100, Math.max(0, incomingAbout.photoCropY))
+            : fallbackAbout.photoCropY,
         showStatusBadge:
           typeof incomingAbout.showStatusBadge === "boolean"
             ? incomingAbout.showStatusBadge

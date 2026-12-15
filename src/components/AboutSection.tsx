@@ -34,6 +34,18 @@ export function AboutSection({
     aboutSection?.photoUrl ?? siteInfo?.heroImage ?? siteConfig.heroImage;
   const photoAlt =
     aboutSection?.photoAlt ?? siteInfo?.heroImageAlt ?? fullName;
+  const photoZoom =
+    typeof aboutSection?.photoZoom === "number"
+      ? Math.min(2.5, Math.max(1, aboutSection.photoZoom))
+      : 1.05;
+  const photoCropX =
+    typeof aboutSection?.photoCropX === "number"
+      ? Math.min(100, Math.max(0, aboutSection.photoCropX))
+      : 50;
+  const photoCropY =
+    typeof aboutSection?.photoCropY === "number"
+      ? Math.min(100, Math.max(0, aboutSection.photoCropY))
+      : 20;
   const showStatusBadge = aboutSection?.showStatusBadge ?? true;
   const floatingBadgeValue = aboutSection?.floatingBadgeValue ?? "2+";
   const statusBadgeText =
@@ -117,7 +129,7 @@ export function AboutSection({
                 className="absolute -right-3 top-6 bottom-6 w-4/5 -rotate-3 rounded-[36px] border border-[#007bff]/30 bg-[#007bff]/20"
               />
 
-              {/* Main Photo Frame */}
+              {/* Main Photo Frame (Controlled by Admin Zoom & Crop X/Y) */}
               <div className="relative aspect-[4/4.3] w-full max-w-[360px] overflow-hidden rounded-[32px] border border-white/15 bg-[#090c12] shadow-2xl">
                 <Image
                   src={photoUrl}
@@ -126,7 +138,11 @@ export function AboutSection({
                   loading="eager"
                   unoptimized={photoUrl.startsWith("data:")}
                   sizes="(max-width: 1024px) 100vw, 360px"
-                  className="object-cover object-top"
+                  className="object-cover transition-transform duration-300"
+                  style={{
+                    objectPosition: `${photoCropX}% ${photoCropY}%`,
+                    transform: `scale(${photoZoom})`,
+                  }}
                 />
                 <div
                   aria-hidden="true"

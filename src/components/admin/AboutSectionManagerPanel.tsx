@@ -75,6 +75,9 @@ export function AboutSectionManagerPanel({
   function applyReferenceDefaults() {
     setLocalAbout((prev) => ({
       ...prev,
+      photoZoom: 1.05,
+      photoCropX: 50,
+      photoCropY: 20,
       showStatusBadge: true,
       floatingBadgeValue: "2+",
       statusBadgeText: "Years Experience",
@@ -108,6 +111,9 @@ export function AboutSectionManagerPanel({
         ...localAbout,
         photoUrl: localAbout.photoUrl.trim(),
         photoAlt: localAbout.photoAlt.trim(),
+        photoZoom: Math.min(2.5, Math.max(1, Number(localAbout.photoZoom) || 1.05)),
+        photoCropX: Math.min(100, Math.max(0, Number(localAbout.photoCropX) || 0)),
+        photoCropY: Math.min(100, Math.max(0, Number(localAbout.photoCropY) || 0)),
         floatingBadgeValue: localAbout.floatingBadgeValue.trim(),
         statusBadgeText: localAbout.statusBadgeText.trim(),
         floatingBadgeSubtitle: localAbout.floatingBadgeSubtitle.trim(),
@@ -275,27 +281,141 @@ export function AboutSectionManagerPanel({
               </label>
             </div>
             {localAbout.photoUrl && (
-              <div className="mt-3 flex flex-col gap-3 rounded-xl border border-white/10 bg-[#05070a] p-3 sm:flex-row sm:items-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={localAbout.photoUrl}
-                  alt={localAbout.photoAlt || "About section portrait preview"}
-                  className="h-24 w-20 shrink-0 rounded-xl object-cover object-top"
-                />
-                <div className="flex-1">
-                  <label htmlFor="about-photo-alt" className={adminLabelClass}>
-                    Photo SEO Alt Text
-                  </label>
-                  <input
-                    id="about-photo-alt"
-                    type="text"
-                    value={localAbout.photoAlt}
-                    onChange={(e) =>
-                      setLocalAbout({ ...localAbout, photoAlt: e.target.value })
-                    }
-                    placeholder="Muhammed Sadique — Creative Designer, Web Developer & Digital Marketer"
-                    className={adminInputClass}
+              <div className="mt-3 grid gap-5 rounded-xl border border-white/10 bg-[#05070a] p-4 sm:grid-cols-[160px_1fr] sm:items-center">
+                {/* Live Cropped & Zoomed Portrait Preview */}
+                <div className="mx-auto relative aspect-[4/4.3] w-40 overflow-hidden rounded-2xl border border-white/15 bg-[#090c12] shadow-lg">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={localAbout.photoUrl}
+                    alt={localAbout.photoAlt || "About section portrait preview"}
+                    className="h-full w-full object-cover transition-transform duration-200"
+                    style={{
+                      objectPosition: `${localAbout.photoCropX}% ${localAbout.photoCropY}%`,
+                      transform: `scale(${localAbout.photoZoom})`,
+                    }}
                   />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#050505]/75 via-transparent to-transparent"
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label htmlFor="about-photo-alt" className={adminLabelClass}>
+                      Photo SEO Alt Text
+                    </label>
+                    <input
+                      id="about-photo-alt"
+                      type="text"
+                      value={localAbout.photoAlt}
+                      onChange={(e) =>
+                        setLocalAbout({
+                          ...localAbout,
+                          photoAlt: e.target.value,
+                        })
+                      }
+                      placeholder="Muhammed Sadique — Creative Designer, Web Developer & Digital Marketer"
+                      className={adminInputClass}
+                    />
+                  </div>
+
+                  {/* Interactive Zoom & Crop X/Y Framing Sliders */}
+                  <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b1017] p-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#38bdf8]">
+                        Portrait Zoom &amp; Crop Framing
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLocalAbout({
+                            ...localAbout,
+                            photoZoom: 1.05,
+                            photoCropX: 50,
+                            photoCropY: 20,
+                          })
+                        }
+                        className="text-[11px] font-medium text-[#949ba5] underline-offset-2 hover:text-white hover:underline"
+                      >
+                        Reset Framing
+                      </button>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <div className="mb-1 flex items-center justify-between text-[11px] text-[#949ba5]">
+                          <label htmlFor="about-photo-zoom">Zoom</label>
+                          <span className="font-mono text-white">
+                            {localAbout.photoZoom.toFixed(2)}x
+                          </span>
+                        </div>
+                        <input
+                          id="about-photo-zoom"
+                          type="range"
+                          min={1}
+                          max={2.2}
+                          step={0.05}
+                          value={localAbout.photoZoom}
+                          onChange={(e) =>
+                            setLocalAbout({
+                              ...localAbout,
+                              photoZoom: parseFloat(e.target.value),
+                            })
+                          }
+                          className="w-full cursor-pointer accent-[#007bff]"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="mb-1 flex items-center justify-between text-[11px] text-[#949ba5]">
+                          <label htmlFor="about-crop-x">Crop X</label>
+                          <span className="font-mono text-white">
+                            {localAbout.photoCropX}%
+                          </span>
+                        </div>
+                        <input
+                          id="about-crop-x"
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={1}
+                          value={localAbout.photoCropX}
+                          onChange={(e) =>
+                            setLocalAbout({
+                              ...localAbout,
+                              photoCropX: parseInt(e.target.value, 10),
+                            })
+                          }
+                          className="w-full cursor-pointer accent-[#007bff]"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="mb-1 flex items-center justify-between text-[11px] text-[#949ba5]">
+                          <label htmlFor="about-crop-y">Crop Y</label>
+                          <span className="font-mono text-white">
+                            {localAbout.photoCropY}%
+                          </span>
+                        </div>
+                        <input
+                          id="about-crop-y"
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={1}
+                          value={localAbout.photoCropY}
+                          onChange={(e) =>
+                            setLocalAbout({
+                              ...localAbout,
+                              photoCropY: parseInt(e.target.value, 10),
+                            })
+                          }
+                          className="w-full cursor-pointer accent-[#007bff]"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
