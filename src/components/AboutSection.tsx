@@ -120,58 +120,74 @@ export function AboutSection({
       <div className="mx-auto max-w-6xl">
         {/* Split Feature Layout: Left Portrait + Floating Stat Badge | Right Editorial Intro & CTA */}
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left: Styled Portrait + Subtle Accent Backdrop + Floating Highlight Badge */}
+          {/* Left: Styled Portrait + Hover-Triggered Layered Sheets + Floating Highlight Badge */}
           {photoUrl.trim() ? (
-            <Reveal className="relative flex justify-center lg:col-span-5">
-              {/* Subtle Electric Blue Accent Shape Behind */}
-              <div
-                aria-hidden="true"
-                className="absolute -right-3 top-6 bottom-6 w-4/5 -rotate-3 rounded-[36px] border border-[#007bff]/30 bg-[#007bff]/20"
-              />
-
-              {/* Main Photo Frame (Controlled by Admin Zoom & Crop X/Y) */}
-              <div className="relative aspect-[4/4.3] w-full max-w-[360px] overflow-hidden rounded-[32px] border border-white/15 bg-[#090c12] shadow-2xl">
-                <Image
-                  src={photoUrl}
-                  alt={photoAlt || fullName || "Profile portrait"}
-                  fill
-                  loading="eager"
-                  unoptimized={photoUrl.startsWith("data:")}
-                  sizes="(max-width: 1024px) 100vw, 360px"
-                  className="object-cover transition-transform duration-300"
-                  style={{
-                    objectPosition: `${photoCropX}% ${photoCropY}%`,
-                    transform: `scale(${photoZoom})`,
-                  }}
-                />
+            <Reveal className="flex justify-center lg:col-span-5">
+              <div className="group relative flex w-full max-w-[360px] justify-center">
+                {/* Sheet A: Electric Blue Sheet (Hidden at rest, slides out on hover) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 mx-auto aspect-[4/4.3] w-full max-w-[360px] translate-x-0 translate-y-0 rotate-0 rounded-[32px] border border-[#3b82f6]/40 bg-[#007bff]/30 opacity-0 transition-all duration-500 ease-out group-hover:translate-x-4 group-hover:-translate-y-2 group-hover:rotate-3 group-hover:opacity-100"
                 />
-              </div>
 
-              {/* Floating Stat / Highlight Badge */}
-              {hasFloatingBadge ? (
-                <div className="absolute -bottom-5 left-2 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0b101b]/95 px-4 py-3 shadow-xl backdrop-blur-md sm:left-4">
-                  {floatingBadgeValue.trim() ? (
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#007bff] text-sm font-bold text-white">
-                      {floatingBadgeValue}
-                    </div>
-                  ) : null}
-                  <div>
-                    {statusBadgeText.trim() ? (
-                      <p className="text-sm leading-none font-bold text-white">
-                        {statusBadgeText}
-                      </p>
-                    ) : null}
-                    {floatingBadgeSubtitle.trim() ? (
-                      <p className="mt-1 text-[11px] text-zinc-400">
-                        {floatingBadgeSubtitle}
-                      </p>
-                    ) : null}
+                {/* Sheet B: Light White Sheet (Hidden at rest, slides out on hover) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 mx-auto aspect-[4/4.3] w-full max-w-[360px] translate-x-0 translate-y-0 rotate-0 rounded-[32px] border border-white/25 bg-zinc-100/90 opacity-0 transition-all duration-500 ease-out group-hover:-translate-x-3.5 group-hover:-translate-y-3 group-hover:-rotate-3 group-hover:opacity-95"
+                />
+
+                {/* Sheet C: Light Black / Slate Sheet (Hidden at rest, slides out on hover) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 mx-auto aspect-[4/4.3] w-full max-w-[360px] translate-x-0 translate-y-0 rotate-0 rounded-[32px] border border-white/15 bg-[#161a24] opacity-0 transition-all duration-500 ease-out group-hover:translate-x-2 group-hover:translate-y-3 group-hover:-rotate-2 group-hover:opacity-100"
+                />
+
+                {/* Main Photo Frame (Controlled by Admin Zoom & Crop X/Y) */}
+                <div className="relative z-10 aspect-[4/4.3] w-full max-w-[360px] overflow-hidden rounded-[32px] border border-white/15 bg-[#090c12] shadow-2xl">
+                  <div className="relative h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]">
+                    <Image
+                      src={photoUrl}
+                      alt={photoAlt || fullName || "Profile portrait"}
+                      fill
+                      loading="eager"
+                      unoptimized={photoUrl.startsWith("data:")}
+                      sizes="(max-width: 1024px) 100vw, 360px"
+                      className="object-cover transition-transform duration-300"
+                      style={{
+                        objectPosition: `${photoCropX}% ${photoCropY}%`,
+                        transform: `scale(${photoZoom})`,
+                      }}
+                    />
                   </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent"
+                  />
                 </div>
-              ) : null}
+
+                {/* Floating Stat / Highlight Badge */}
+                {hasFloatingBadge ? (
+                  <div className="absolute -bottom-5 left-2 z-20 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0b101b]/95 px-4 py-3 shadow-xl backdrop-blur-md transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:left-4">
+                    {floatingBadgeValue.trim() ? (
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#007bff] text-sm font-bold text-white">
+                        {floatingBadgeValue}
+                      </div>
+                    ) : null}
+                    <div>
+                      {statusBadgeText.trim() ? (
+                        <p className="text-sm leading-none font-bold text-white">
+                          {statusBadgeText}
+                        </p>
+                      ) : null}
+                      {floatingBadgeSubtitle.trim() ? (
+                        <p className="mt-1 text-[11px] text-zinc-400">
+                          {floatingBadgeSubtitle}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
             </Reveal>
           ) : null}
 
