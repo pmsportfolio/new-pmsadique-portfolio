@@ -80,11 +80,13 @@ export function PortfolioSection({
 
   const [activeCatIndex, setActiveCatIndex] = useState(0);
   const [activeItemIndex, setActiveItemIndex] = useState(0);
+  const [isTuckingOut, setIsTuckingOut] = useState(false);
   const [transitionBanner, setTransitionBanner] = useState<string | null>(null);
   const [selectedWorkModal, setSelectedWorkModal] =
     useState<ShowcaseWorkItem | null>(null);
 
   const bannerTimerRef = useRef<number | null>(null);
+  const tuckTimerRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
 
   // Auto-calculated works per category directly from Firestore items
@@ -140,6 +142,9 @@ export function PortfolioSection({
       if (bannerTimerRef.current !== null) {
         window.clearTimeout(bannerTimerRef.current);
       }
+      if (tuckTimerRef.current !== null) {
+        window.clearTimeout(tuckTimerRef.current);
+      }
     };
   }, []);
 
@@ -160,8 +165,27 @@ export function PortfolioSection({
     worksByCategory.length,
   ]);
 
+  const triggerAnimatedNext = useCallback(() => {
+    if (isTuckingOut || worksByCategory.length === 0) return;
+    if (totalInCategory <= 1) {
+      handleNext();
+      return;
+    }
+    setIsTuckingOut(true);
+    tuckTimerRef.current = window.setTimeout(() => {
+      handleNext();
+      setIsTuckingOut(false);
+      tuckTimerRef.current = null;
+    }, 380);
+  }, [handleNext, isTuckingOut, totalInCategory, worksByCategory.length]);
+
   // Manual Prev
   const handlePrev = useCallback(() => {
+    if (tuckTimerRef.current !== null) {
+      window.clearTimeout(tuckTimerRef.current);
+      tuckTimerRef.current = null;
+      setIsTuckingOut(false);
+    }
     if (worksByCategory.length === 0) return;
     if (safeItemIndex > 0) {
       setActiveItemIndex(safeItemIndex - 1);
@@ -253,6 +277,11 @@ export function PortfolioSection({
                     window.clearTimeout(bannerTimerRef.current);
                     bannerTimerRef.current = null;
                   }
+                  if (tuckTimerRef.current !== null) {
+                    window.clearTimeout(tuckTimerRef.current);
+                    tuckTimerRef.current = null;
+                  }
+                  setIsTuckingOut(false);
                   setTransitionBanner(null);
                   setActiveCatIndex(idx);
                   setActiveItemIndex(0);
@@ -318,7 +347,7 @@ export function PortfolioSection({
             if (selectedWorkModal) return;
             if (e.key === "ArrowRight") {
               e.preventDefault();
-              handleNext();
+              triggerAnimatedNext();
             } else if (e.key === "ArrowLeft") {
               e.preventDefault();
               handlePrev();
@@ -405,8 +434,9 @@ export function PortfolioSection({
                   </button>
                   <button
                     type="button"
-                    onClick={handleNext}
-                    className="rounded-xl bg-[#007bff] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0069d9]"
+                    onClick={triggerAnimatedNext}
+                    disabled={isTuckingOut}
+                    className="rounded-xl bg-[#007bff] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0069d9] disabled:opacity-80"
                   >
                     Next →
                   </button>
@@ -424,16 +454,16 @@ export function PortfolioSection({
                 </div>
               </div>
 
-              {/* Right: Stacked Cards Deck */}
+              {/* Right: Stacked Cards Deck (Left-Side Tuck-Under to Bottom) */}
               <div
                 role="button"
                 tabIndex={0}
                 aria-label={`Next work from ${activeWork.title}`}
-                onClick={handleNext}
+                onClick={triggerAnimatedNext}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    handleNext();
+                    triggerAnimatedNext();
                   }
                 }}
                 onTouchStart={(e) => {
@@ -446,38 +476,55 @@ export function PortfolioSection({
                   if (startX === null || endX === null) return;
                   const delta = startX - endX;
                   if (delta > 45) {
-                    handleNext();
+                    triggerAnimatedNext();
                   } else if (delta < -45) {
                     handlePrev();
                   }
                 }}
-                className="relative flex min-h-[300px] cursor-pointer items-center justify-center select-none focus:outline-none sm:min-h-[350px] lg:col-span-7"
+                className="relative flex min-h-[310px] cursor-pointer items-center justify-center select-none focus:outline-none sm:min-h-[360px] lg:col-span-7"
               >
-                {/* Layered Cards Behind */}
+                {/* Bottom / Backmost Card (Where the tucked card lands) */}
                 {totalInCategory > 2 ? (
                   <div
                     aria-hidden="true"
-                    className="absolute aspect-[4/3] w-full max-w-[390px] translate-x-6 -translate-y-4 rotate-3 rounded-2xl border border-[#3b82f6]/25 bg-[#0c1018] opacity-65 transition-all duration-500"
-                  />
-                ) : null}
-                {totalInCategory > 1 ? (
-                  <div
-                    aria-hidden="true"
-                    className="absolute aspect-[4/3] w-full max-w-[390px] translate-x-3 -translate-y-2 rotate-1.5 rounded-2xl border border-white/15 bg-[#101622] opacity-85 transition-all duration-500"
+                    className={`absolute aspect-[4/3] w-full max-w-[380px] rounded-2xl border border-white/10 bg-[#0b0f17] transition-all duration-500 ease-out ${
+                      isTuckingOut
+                        ? "z-10 translate-x-2.5 -translate-y-1.5 rotate-1 scale-[0.98] opacity-85"
+                        : "z-0 translate-x-6 -translate-y-4 rotate-3 scale-[0.95] opacity-55"
+                    }`}
                   />
                 ) : null}
 
-                {/* Front Active Card */}
-                <div className="relative z-10 aspect-[4/3] w-full max-w-[390px] overflow-hidden rounded-2xl border border-white/20 bg-[#05070a] shadow-2xl transition-all duration-500 hover:border-[#3b82f6]/50">
+                {/* Second Card Rising Forward */}
+                {totalInCategory > 1 ? (
+                  <div
+                    aria-hidden="true"
+                    className={`absolute aspect-[4/3] w-full max-w-[380px] rounded-2xl border border-white/15 bg-[#101622] transition-all duration-500 ease-out ${
+                      isTuckingOut
+                        ? "z-20 translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100"
+                        : "z-10 translate-x-3 -translate-y-2 rotate-1.5 scale-[0.975] opacity-80"
+                    }`}
+                  />
+                ) : null}
+
+                {/* Active Front Card — Sweeps Left & Tucks Down to Bottom of Stack */}
+                <div
+                  key={`${safeCatIndex}-${activeWork.id}`}
+                  className={`relative aspect-[4/3] w-full max-w-[380px] overflow-hidden rounded-2xl border border-white/20 bg-[#05070a] shadow-2xl transition-all duration-500 ease-in-out hover:border-[#3b82f6]/50 ${
+                    isTuckingOut
+                      ? "z-30 -translate-x-28 translate-y-10 -rotate-12 scale-90 opacity-0"
+                      : "z-20 translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100"
+                  }`}
+                >
                   <Image
                     src={activeWork.mainImage}
                     alt={activeWork.imageAlt}
                     fill
                     unoptimized={activeWork.mainImage.startsWith("data:")}
-                    sizes="(max-width: 1024px) 100vw, 390px"
+                    sizes="(max-width: 1024px) 100vw, 380px"
                     className="object-cover"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent p-4">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050505] via-[#050505]/75 to-transparent p-4">
                     <div className="flex items-end justify-between gap-2">
                       <div>
                         <p className="text-[11px] font-semibold tracking-wider text-[#3b82f6] uppercase">
